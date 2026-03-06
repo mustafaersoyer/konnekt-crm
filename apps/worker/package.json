@@ -1,0 +1,29 @@
+{
+  "name": "@relate/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist node_modules .turbo"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.0",
+    "bullmq": "^5.34.0",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "ioredis": "^5.4.0",
+    "@relate/db": "workspace:*",
+    "@relate/config": "workspace:*",
+    "@relate/types": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.2",
+    "@types/amqplib": "^0.10.0",
+    "@types/node": "^22.0.0"
+  }
+}

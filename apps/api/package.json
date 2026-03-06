@@ -1,0 +1,50 @@
+{
+  "name": "@relate/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./app-type": {
+      "types": "./src/app.ts",
+      "default": "./src/app.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist node_modules .turbo"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@hono/zod-openapi": "^0.19.0",
+    "@relate/config": "workspace:*",
+    "@relate/db": "workspace:*",
+    "@relate/types": "workspace:*",
+    "@relate/validators": "workspace:*",
+    "@scalar/hono-api-reference": "^0.5.0",
+    "amqplib": "^0.10.0",
+    "drizzle-orm": "^0.41.0",
+    "hono": "^4.7.0",
+    "ioredis": "^5.4.0",
+    "minio": "^8.0.0",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.2",
+    "vitest": "^2.1.0"
+  }
+}

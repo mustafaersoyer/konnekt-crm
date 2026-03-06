@@ -1,0 +1,236 @@
+---
+description: Relate CRM backend conventions — Hono, feature-based architecture, Drizzle, workspace-scoped multi-tenancy
+globs: apps/api/**/*.ts
+alwaysApply: false
+---
+
+# Backend Rules — Relate CRM
+
+## Architecture
+
+Backend lives in `apps/api/` (Hono + Node.js). Part of a Turborepo monorepo.
+
+### Feature-Based Structure
+
+```
+apps/api/src/
+  features/<domain>/
+    <domain>.routes.ts        # Hono route definitions (Zod OpenAPI)
+    <domain>.service.ts       # Business logic (framework-agnostic, testable)
+    <domain>.repository.ts    # Drizzle queries (workspace-scoped)
+  middleware/                  # Cross-cutting: auth, rate-limit, error-handler
+  lib/                         # Infrastructure: redis, rabbitmq, minio, logger
+  app.ts                       # Hono app — mounts all feature routes
+  index.ts                     # Server entry point
+```
+
+### Rules
+
+- Each feature folder is self-contained: routes → service → repository.
+- **Never import from one feature's service/repository into another.** If features need to communicate, use events via RabbitMQ. The only exception is reading shared reference data (e.g., workspace settings).
+- Services are framework-agnostic — they receive plain objects, not Hono request/context. This makes them testable without HTTP.
+- Repositories handle ALL database access. Services never call Drizzle directly.
+- Routes are thin — validate input (Zod), call service, return response. No business logic in routes.
+
+```typescript
+// ❌ BAD — business logic in route
+app.openapi(createContactRoute, async (c) => {
+  const body = c.req.valid("json");
+  const existing = await db.select().from(contacts).where(eq(contacts.email, body.email));
+  if (existing.length > 0) throw new ConflictError("Email exists");
+  const contact = await db.insert(contacts).values({ ...body, workspaceId }).returning();
+  return c.json({ data: contact[0] }, 201);
+});
+
+// ✅ GOOD — route delegates to service
+app.openapi(createContactRoute, async (c) => {
+  const body = c.req.valid("json");
+  const ctx = getWorkspaceContext(c);
+  const contact = await contactService.create(ctx, body);
+  return c.json({ data: contact }, 201);
+});
+```
+
+## Multi-Tenancy
+
+Every data operation MUST be workspace-scoped. This is non-negotiable.
+
+- Every repository method receives `workspaceId` (from context, not from user input).
+- Every query includes `WHERE workspace_id = ?`.
+- Never trust `workspaceId` from request body — always derive from auth context.
+
+```typescript
+// ❌ BAD — no workspace filter
+async findAll() {
+  return db.select().from(contacts);
+}
+
+// ✅ GOOD — always workspace-scoped
+async findAll(workspaceId: string, filters: ContactFilters) {
+  return db.select().from(contacts)
+    .where(and(
+      eq(contacts.workspaceId, workspaceId),
+      isNull(contacts.deletedAt),
+    ));
+}
+```
+
+## Route Definitions
+
+Use `@hono/zod-openapi` for every route. This gives you validation + OpenAPI docs + Hono RPC types in one definition.
+
+```typescript
+const listContactsRoute = createRoute({
+  method: "get",
+  path: "/api/v1/contacts",
+  request: { query: contactListQuerySchema },
+  responses: {
+    200: { content: { "application/json": { schema: contactListResponseSchema } } },
+  },
+});
+```
+
+## Error Handling
+
+- Use custom error classes (`AppError`, `NotFoundError`, `ConflictError`, `ForbiddenError`).
+- The global `error-handler` middleware catches all errors and returns RFC 7807 format.
+- Services throw errors, routes don't catch them — the middleware handles it.
+- Always include meaningful error messages. Never expose internal details (SQL, stack traces) in production.
+
+## Validation
+
+- All input validated via Zod schemas from `@relate/validators`.
+- Route-level validation via `@hono/zod-openapi` (automatic 422 on invalid input).
+- Service-level validation for business rules (e.g., "can't move deal to Won without a value").
+- Never define Zod schemas inline in routes — import from `@relate/validators`.
+
+## Async Jobs
+
+- Operations that can be async (email, webhook, automation) MUST go through RabbitMQ.
+- Publish events from services, never from routes.
+- Workers live in `apps/worker/`, not in `apps/api/`.
+
+```typescript
+// In deal.service.ts after stage change:
+await rabbitmq.publish("automation.exchange", "deal.stage_changed", {
+  dealId: deal.id,
+  workspaceId,
+  fromStage: oldStageId,
+  toStage: newStageId,
+});
+```
+
+## Shared Packages
+
+- `@relate/db` → Drizzle schema, client, migrations. Import schema types from here.
+- `@relate/validators` → Zod schemas. Route and service validation uses these.
+- `@relate/types` → Shared TypeScript types.
+- `@relate/config` → Env parsing, constants.
+
+## Naming
+
+- Files: `kebab-case.ts` (e.g., `contact.service.ts`)
+- Route files: `<domain>.routes.ts`
+- Service files: `<domain>.service.ts`
+- Repository files: `<domain>.repository.ts`
+- Feature folders: plural lowercase (e.g., `contacts/`, `deals/`)
+
+## Soft Deletes
+
+- All entity tables use `deleted_at` for soft deletes.
+- Repository queries MUST filter `WHERE deleted_at IS NULL` by default.
+- Hard delete only for child records (comments, deliveries) when parent is hard-deleted.
+
+## Code Quality (Senior+ Standard)
+
+- Write production-grade code. No TODO hacks, no placeholder implementations, no "fix later".
+- Every function has a single responsibility. Services should not exceed ~200 lines — split into sub-services if needed.
+- No `any` type — ever. No `@ts-ignore`. Fix the actual type issue.
+- No magic numbers or strings. Use constants or enums.
+- Prefer early returns over deeply nested conditionals.
+- Meaningful error messages. `"Contact not found"` not `"Not found"` or `"Error"`.
+- No `console.log` — use Pino logger with appropriate levels (debug/info/warn/error).
+- Handle edge cases: null inputs, empty arrays, concurrent modifications, partial updates.
+- Functions should be deterministic and side-effect-free where possible. Side effects (DB writes, event publishing) should be explicit and at the end of the function.
+
+```typescript
+// ❌ BAD
+async function process(data: any) {
+  // TODO: handle errors later
+  const result = await db.insert(table).values(data);
+  console.log("done", result);
+  return result;
+}
+
+// ✅ GOOD
+async function createDeal(ctx: WorkspaceContext, data: CreateDealInput): Promise<Deal> {
+  const pipeline = await pipelineRepository.findDefault(ctx.workspaceId);
+  if (!pipeline) throw new InternalError("Workspace has no default pipeline");
+
+  const firstStage = pipeline.stages[0];
+  if (!firstStage) throw new InternalError("Pipeline has no stages");
+
+  const deal = await dealRepository.create(ctx.workspaceId, {
+    ...data,
+    pipelineId: pipeline.id,
+    stageId: firstStage.id,
+    ownerId: data.ownerId ?? ctx.userId,
+  });
+
+  await rabbitmq.publish("events.exchange", "deal.created", {
+    workspaceId: ctx.workspaceId,
+    dealId: deal.id,
+  });
+
+  return deal;
+}
+```
+
+## Performance & Scalability
+
+- All list queries use cursor-based pagination. Never use OFFSET.
+- Use database indexes for all frequently filtered/sorted columns. Check `05-database-schema.md` for defined indexes.
+- Use Redis caching for expensive aggregation queries (dashboard stats, pipeline funnel). Set reasonable TTLs.
+- Batch database operations where possible (`INSERT ... VALUES (...), (...), (...)` not individual inserts in a loop).
+- Avoid N+1 queries — use Drizzle joins or batch lookups.
+- Use database transactions for multi-table writes that must be atomic.
+- Connection pooling is mandatory. Never create a new DB connection per request.
+- Keep route handlers non-blocking. Any heavy work goes to RabbitMQ workers.
+
+```typescript
+// ❌ BAD — N+1 query
+const deals = await dealRepository.findAll(workspaceId);
+for (const deal of deals) {
+  deal.contact = await contactRepository.findById(workspaceId, deal.contactId);
+}
+
+// ✅ GOOD — single query with join or batch
+const deals = await dealRepository.findAllWithContacts(workspaceId, filters);
+```
+
+## Security
+
+- Never trust user input. Validate at route level (Zod) AND enforce business rules at service level.
+- WorkspaceId ALWAYS comes from auth context. Never from query params, path params, or body.
+- Hash API keys before storage (SHA-256). Only store the prefix in plain text.
+- Rate limit all endpoints — stricter limits on auth endpoints (login, register).
+- Log all authentication failures and access denials (audit trail).
+- Never return internal error details in production. Return generic messages with a `request_id` for debugging.
+- Use parameterized queries only (Drizzle handles this). Never concatenate user input into SQL.
+- Validate file uploads: check MIME type, enforce size limits, scan for malicious content.
+
+## Flexibility & Extensibility
+
+- Design services to be composable. A service method should do one thing well.
+- Use the event system (RabbitMQ) for cross-feature side effects. This keeps features decoupled and makes it easy to add new reactions to existing events.
+- Custom fields are stored as JSONB — never create new database columns for tenant-specific data.
+- Configuration should be environment-driven (`@relate/config`). No hardcoded URLs, credentials, or feature flags.
+- Repository methods should accept filter objects, not individual parameters. This makes adding new filters backward-compatible.
+
+```typescript
+// ❌ BAD — rigid signature, adding a filter requires changing all callers
+async findAll(workspaceId: string, status: string, priority: string) { }
+
+// ✅ GOOD — flexible filter object, new filters are additive
+async findAll(workspaceId: string, filters: TicketFilters) { }
+```

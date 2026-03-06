@@ -1,0 +1,188 @@
+---
+description: Relate CRM frontend conventions — Next.js, feature-based architecture, React patterns, Hono RPC client
+globs: apps/web/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend Rules — Relate CRM
+
+## Architecture
+
+This is a Turborepo monorepo. Frontend lives in `apps/web/` (Next.js 15, App Router).
+
+### Feature-Based Structure
+
+```
+apps/web/src/
+  app/                    # Next.js pages only — thin, delegate to features
+  features/<domain>/      # All domain logic lives here
+    components/           # Domain-specific React components
+    hooks/                # Domain-specific hooks (API calls, mutations)
+    stores/               # Domain-specific Zustand stores (optional)
+  components/
+    ui/                   # Shadcn/UI primitives — DO NOT put business logic here
+    layout/               # App shell (sidebar, header, breadcrumbs)
+    shared/               # Reusable app components (data-table, timeline, etc.)
+  hooks/                  # Global hooks only (use-debounce, use-keyboard-shortcut)
+  stores/                 # Global stores only (ui.store.ts)
+  lib/
+    api-client.ts         # Hono RPC client — single source of truth for API calls
+```
+
+### Rules
+
+- Pages in `app/` are thin wrappers — they import from `features/` and render.
+- A feature folder owns everything about that domain. If it's about "contacts", it goes in `features/contacts/`.
+- Never import from one feature into another feature. If you need cross-feature data, lift it to a shared hook or use the API.
+- `components/ui/` contains only Shadcn/UI primitives. Never add business logic there.
+- `components/shared/` contains reusable app-level components (data-table, rich-text-editor). These are not feature-specific.
+
+## API Calls
+
+All API calls go through the Hono RPC client (`lib/api-client.ts`). Never use raw `fetch` for internal API calls.
+
+```typescript
+// ❌ BAD
+const res = await fetch("/api/v1/contacts");
+
+// ✅ GOOD — use Hono RPC client via React Query hook
+const { data } = useContacts(filters);
+```
+
+Each feature has its own hooks wrapping React Query:
+
+```typescript
+// features/contacts/hooks/use-contacts.ts
+export function useContacts(filters: ContactFilters) {
+  return useQuery({
+    queryKey: ["contacts", filters],
+    queryFn: () => client.api.v1.contacts.$get({ query: filters }),
+  });
+}
+```
+
+## Component Patterns
+
+- Functional components only. No class components.
+- Use `"use client"` directive only when the component needs interactivity (state, effects, event handlers). Default to Server Components.
+- Colocate types with the component file. Don't create separate type files unless shared across features.
+- Extract hooks when logic is reused or when a component exceeds ~150 lines.
+- Props interfaces are named `<ComponentName>Props`.
+
+```typescript
+// ❌ BAD
+export default function ContactList({ ...props }: any) { }
+
+// ✅ GOOD
+interface ContactListProps {
+  filters: ContactFilters;
+  onSelect: (id: string) => void;
+}
+
+export function ContactList({ filters, onSelect }: ContactListProps) { }
+```
+
+## State Management
+
+- **Server state** → React Query (via feature hooks). This is the primary state source.
+- **UI state** → Zustand. Only for client-only concerns (sidebar open, theme, command palette).
+- **Form state** → React Hook Form + Zod resolver. Validators come from `@relate/validators`.
+- Never duplicate server state in Zustand. If it comes from the API, it lives in React Query cache.
+
+## Design System
+
+**`docs/08-ui-ux-design.md` projenin tasarım sistemi dokümanıdır. Tüm UI çalışmaları bu dokümana UYMAK ZORUNDADIR.** Herhangi bir component, page veya layout oluştururken/düzenlerken önce bu dokümanı oku ve oradaki kurallara uy. Renkler, tipografi, spacing, component tasarımı, animasyonlar, dark mode, erişilebilirlik, layout ve sayfa kompozisyonları dahil her şey bu dokümanda tanımlıdır.
+
+## Styling
+
+- Tailwind CSS v4. Use utility classes directly.
+- Follow Shadcn/UI patterns for component variants (use `cva` from `class-variance-authority`).
+- Dark mode via CSS variables — never hardcode colors.
+- Use `cn()` utility for conditional class merging.
+
+## Shared Packages
+
+- `@relate/validators` → Zod schemas (import for forms, never redefine)
+- `@relate/types` → Shared TypeScript types
+- `@relate/config` → Env parsing, constants
+
+## Error Handling
+
+- API errors from Hono come as RFC 7807 Problem Details. Handle them in React Query's `onError`.
+- Show user-facing errors via toast notifications (Sonner).
+- Never swallow errors silently.
+
+## Code Quality (Senior+ Standard)
+
+- Write code that a senior engineer would be proud to review. No shortcuts, no hacks.
+- Every function has a single responsibility. If it does two things, split it.
+- Prefer composition over inheritance. Prefer hooks over HOCs.
+- No `any` type — ever. Use `unknown` and narrow with type guards if needed.
+- No `@ts-ignore` or `@ts-expect-error` — fix the root cause.
+- No magic numbers or strings — use constants from `@relate/config` or local enums.
+- Extract repeated logic into hooks or utilities. DRY, but not at the cost of readability.
+- Meaningful variable/function names. Code should read like prose — comments should be unnecessary for understanding *what* the code does. Only comment *why* when the reason isn't obvious.
+- Prefer early returns over nested conditionals.
+
+```typescript
+// ❌ BAD
+const handleClick = (item: any) => {
+  if (item) {
+    if (item.status === "active") {
+      // do thing
+    }
+  }
+};
+
+// ✅ GOOD
+const handleClick = (item: Contact | null) => {
+  if (!item) return;
+  if (item.status !== "active") return;
+  // do thing
+};
+```
+
+## Performance & Scalability
+
+- Default to React Server Components. Only add `"use client"` when interactivity is required.
+- Memoize expensive computations with `useMemo`. Memoize callbacks passed to child lists with `useCallback`.
+- Virtualize long lists (>100 visible items) with `@tanstack/react-virtual`.
+- Use `next/image` for all images — automatic optimization, lazy loading, proper sizing.
+- Use `next/dynamic` for heavy components not needed on initial render (rich text editor, charts).
+- Set appropriate `staleTime` in React Query hooks to avoid redundant API calls.
+- Avoid waterfalls: prefetch data in server components or use parallel queries.
+- Never block render with synchronous operations.
+
+## Security
+
+- Sanitize any user-generated HTML before rendering (DOMPurify if rendering raw HTML, which should be rare).
+- Never store sensitive data (tokens, keys) in localStorage — use httpOnly cookies via Auth.js.
+- Validate all form inputs client-side (Zod), but never trust client-side validation alone — the API validates too.
+- Use CSP-compatible patterns — no inline scripts, no `eval`.
+- Escape dynamic content in URLs to prevent open redirect attacks.
+
+## Flexibility & Extensibility
+
+- Design components to be composable. Prefer props and children over hardcoded behavior.
+- Use Shadcn/UI's variant pattern (`cva`) for component variations — don't fork components for slight differences.
+- Keep feature modules independent. A new feature should be addable by creating a new folder under `features/` without modifying existing features.
+- Abstract API call patterns into reusable hook factories when patterns repeat across 3+ features.
+
+```typescript
+// Reusable pattern for list hooks
+function createListHook<T>(endpoint: string, queryKey: string) {
+  return function useList(filters: Record<string, unknown>) {
+    return useQuery({
+      queryKey: [queryKey, filters],
+      queryFn: () => client[endpoint].$get({ query: filters }),
+    });
+  };
+}
+```
+
+## Naming
+
+- Files: `kebab-case.tsx` (e.g., `contact-list.tsx`)
+- Components: `PascalCase` (e.g., `ContactList`)
+- Hooks: `camelCase` with `use` prefix (e.g., `useContacts`)
+- Stores: `kebab-case.store.ts` (e.g., `ui.store.ts`)

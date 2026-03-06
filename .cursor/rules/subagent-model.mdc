@@ -1,0 +1,29 @@
+---
+description: Subagent model selection rules for Task tool usage
+globs:
+alwaysApply: true
+---
+
+# Subagent Model Seçim Kuralları
+
+Task tool ile subagent açarken model seçimini şu kurala göre yap:
+
+## Opus devralmalı (model parametresi BELIRTME)
+- Tasarım ve UI/UX işleri
+- Edge case handling, hata yönetimi
+- Mantıksal işlemler, business logic
+- Altyapı kurma, mimari kararlar
+- Algoritma yazma
+- Karar gerektiren kod refactoring
+- Test stratejisi ve E2E test yazma
+- Yeni feature implementasyonu (backend + frontend)
+- Performans optimizasyonu
+- Güvenlik ile ilgili kod
+
+## Hızlı model kullanılabilir (model: "fast")
+- Basit metin değiştirme (rename, find & replace)
+- Dosya taşıma / kopyalama
+- Import ekleme / kaldırma
+- Basit typo düzeltme
+- Boilerplate kod üretimi (tekrar eden pattern)
+- Tek dosyada küçük düzenleme
