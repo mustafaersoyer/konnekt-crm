@@ -2,25 +2,31 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LifeBuoy, Plus, Search, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Header } from "@/components/layout/header";
-import { DataTable, type Column } from "@/components/shared/data-table";
+import { VirtualDataTable } from "@/components/shared/virtual-data-table";
+import type { Column } from "@/components/shared/data-table";
 import { useTickets } from "../hooks/use-tickets";
 import { useCreateTicket } from "../hooks/use-ticket-mutations";
 import { TicketForm } from "./ticket-form";
 import type { TicketData } from "../hooks/use-tickets";
 import { cn } from "@/lib/utils";
 
-const STATUS_TABS = [
-  { value: undefined, label: "All" },
-  { value: "open", label: "Open" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "waiting", label: "Waiting" },
-  { value: "resolved", label: "Resolved" },
-] as const;
+function useStatusTabs() {
+  const t = useTranslations("tickets");
+  const tc = useTranslations("common");
+  return [
+    { value: undefined, label: tc("all") },
+    { value: "open", label: t("open") },
+    { value: "in_progress", label: t("inProgress") },
+    { value: "waiting", label: t("waiting") },
+    { value: "resolved", label: t("resolved") },
+  ] as const;
+}
 
 const PRIORITY_CLASSES: Record<TicketData["priority"], string> = {
   low: "text-text-tertiary",
@@ -40,15 +46,19 @@ const STATUS_VARIANTS: Record<
   closed: "secondary",
 };
 
-const STATUS_LABELS: Record<TicketData["status"], string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  waiting: "Waiting",
-  resolved: "Resolved",
-  closed: "Closed",
-};
-
 export function TicketList() {
+  const t = useTranslations("tickets");
+  const tc = useTranslations("common");
+  const STATUS_TABS = useStatusTabs();
+
+  const STATUS_LABELS: Record<TicketData["status"], string> = {
+    open: t("open"),
+    in_progress: t("inProgress"),
+    waiting: t("waiting"),
+    resolved: t("resolved"),
+    closed: t("closed"),
+  };
+
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
@@ -59,10 +69,13 @@ export function TicketList() {
     ...(statusFilter ? { status: statusFilter } : {}),
   };
 
-  const { data, isLoading } = useTickets(filters);
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading } = useTickets(filters, page);
   const createMutation = useCreateTicket();
 
   const tickets = data?.data ?? [];
+  const pagination = data?.pagination;
 
   const handleCreate = useCallback(
     (formData: Record<string, unknown>) => {
@@ -76,7 +89,7 @@ export function TicketList() {
   const columns: Column<TicketData>[] = [
     {
       key: "subject",
-      header: "Subject",
+      header: t("subject"),
       render: (row) => (
         <div className="flex items-center gap-3">
           <Circle
@@ -89,7 +102,7 @@ export function TicketList() {
     },
     {
       key: "status",
-      header: "Status",
+      header: t("status"),
       render: (row) => (
         <Badge variant={STATUS_VARIANTS[row.status]}>
           {STATUS_LABELS[row.status]}
@@ -98,7 +111,7 @@ export function TicketList() {
     },
     {
       key: "priority",
-      header: "Priority",
+      header: t("priority"),
       render: (row) => (
         <Badge variant="outline" className={cn("capitalize", PRIORITY_CLASSES[row.priority])}>
           {row.priority}
@@ -107,7 +120,7 @@ export function TicketList() {
     },
     {
       key: "createdAt",
-      header: "Created",
+      header: t("created"),
       render: (row) => (
         <span className="text-xs text-text-tertiary tabular-nums">
           {formatRelativeDate(row.createdAt)}
@@ -120,11 +133,11 @@ export function TicketList() {
   return (
     <div className="flex flex-col">
       <Header
-        breadcrumbs={[{ label: "Tickets" }]}
+        breadcrumbs={[{ label: t("title") }]}
         actions={
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus size={16} />
-            New Ticket
+            {t("addTicket")}
           </Button>
         }
       />
@@ -138,9 +151,9 @@ export function TicketList() {
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary"
               />
               <Input
-                placeholder="Search tickets..."
+                placeholder={t("searchTickets")}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 className="pl-9"
               />
             </div>
@@ -149,7 +162,7 @@ export function TicketList() {
                 <button
                   key={tab.value ?? "all"}
                   type="button"
-                  onClick={() => setStatusFilter(tab.value)}
+                  onClick={() => { setStatusFilter(tab.value); setPage(1); }}
                   className={cn(
                     "rounded-md px-3 py-1.5 text-sm font-medium transition-all duration-150",
                     statusFilter === tab.value
@@ -164,20 +177,24 @@ export function TicketList() {
           </div>
         </div>
 
-        <DataTable
+        <VirtualDataTable
           columns={columns}
           data={tickets}
           isLoading={isLoading}
           onRowClick={(row) => router.push(`/tickets/${row.id}`)}
           rowKey={(row) => row.id}
-          totalLabel={tickets.length > 0 ? `${tickets.length} ticket${tickets.length === 1 ? "" : "s"}` : undefined}
+          page={pagination?.page ?? 1}
+          totalPages={pagination?.totalPages ?? 1}
+          total={pagination?.total ?? 0}
+          pageSize={pagination?.pageSize ?? 15}
+          onPageChange={setPage}
           emptyIcon={<LifeBuoy size={40} strokeWidth={1.2} />}
-          emptyTitle="No tickets yet"
-          emptyDescription="Get started by creating your first ticket."
+          emptyTitle={t("noTickets")}
+          emptyDescription={t("noTicketsDescription")}
           emptyAction={
             <Button size="sm" onClick={() => setFormOpen(true)}>
               <Plus size={16} />
-              New Ticket
+              {t("addTicket")}
             </Button>
           }
         />

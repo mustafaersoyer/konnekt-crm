@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createWebhookSchema, type CreateWebhookInput } from "@relate/validators";
@@ -58,9 +59,9 @@ export function WebhooksSettings() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-text-primary">Webhooks</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t("webhooks")}</h3>
           <p className="mt-1 text-xs text-text-tertiary">
-            Receive webhook events when data changes.
+            {t("webhooksDescription")}
           </p>
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
@@ -72,10 +73,10 @@ export function WebhooksSettings() {
       <div className="rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
           <Webhook size={16} className="text-text-tertiary" />
-          <h4 className="text-[13px] font-semibold text-text-primary">Webhooks</h4>
+          <h4 className="text-[13px] font-semibold text-text-primary">{t("webhooks")}</h4>
         </div>
         {webhooks.length === 0 ? (
-          <p className="mt-4 text-[13px] text-text-tertiary">No webhooks configured.</p>
+          <p className="mt-4 text-[13px] text-text-tertiary">{t("noWebhooks")}</p>
         ) : (
           <div className="mt-4 flex flex-col gap-2">
             {webhooks.map((w) => (
@@ -108,7 +109,7 @@ export function WebhooksSettings() {
                         w.isActive ? "bg-success/10 text-success" : "bg-muted text-text-tertiary"
                       }`}
                     >
-                      {w.isActive ? "Active" : "Inactive"}
+                      {w.isActive ? t("active") : t("inactive")}
                     </span>
                   </div>
                 </div>
@@ -148,6 +149,8 @@ function AddWebhookDialog({
   onSubmit: (data: CreateWebhookInput) => void;
   isSubmitting?: boolean;
 }) {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -170,9 +173,9 @@ function AddWebhookDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Webhook</DialogTitle>
+          <DialogTitle>{t("addWebhook")}</DialogTitle>
           <DialogDescription>
-            Configure a URL to receive event notifications.
+            {t("addWebhookDescription")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -195,7 +198,7 @@ function AddWebhookDialog({
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Events</Label>
+            <Label>{t("events")}</Label>
             <div className="flex flex-wrap gap-2">
               {EVENTS.map((e) => (
                 <label key={e} className="flex items-center gap-1.5 text-[13px]">
@@ -223,11 +226,11 @@ function AddWebhookDialog({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Adding…" : "Add Webhook"}
+              {isSubmitting ? tc("saving") : t("addWebhook")}
             </Button>
           </DialogFooter>
         </form>

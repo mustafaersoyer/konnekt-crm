@@ -1,4 +1,4 @@
-import { and, eq, isNull, ilike, or, sql, desc, asc, gt, lt, inArray } from "drizzle-orm";
+import { and, eq, isNull, ilike, or, sql, desc, asc, inArray } from "drizzle-orm";
 import type { Database } from "@relate/db";
 import { contacts } from "@relate/db";
 import type { ContactListQuery, CreateContactInput, UpdateContactInput } from "@relate/validators";
@@ -23,8 +23,8 @@ export interface ContactRow {
 export function createContactRepository(db: Database) {
   return {
     async findAll(workspaceId: string, query: ContactListQuery) {
-      const { cursor, limit, q, ownerId, companyId, tags, sortBy, sortOrder } = query;
-      const fetchLimit = limit + 1;
+      const { page, pageSize, q, ownerId, companyId, tags, sortBy, sortOrder } = query;
+      const offset = (page - 1) * pageSize;
 
       const conditions = [
         eq(contacts.workspaceId, workspaceId),
@@ -45,13 +45,7 @@ export function createContactRepository(db: Database) {
         conditions.push(eq(contacts.ownerId, ownerId));
       }
 
-      if (cursor) {
-        const direction = sortOrder === "asc" ? gt : lt;
-        conditions.push(direction(contacts.id, cursor));
-      }
-
       const orderFn = sortOrder === "asc" ? asc : desc;
-
       const sortColumn = {
         firstName: contacts.firstName,
         lastName: contacts.lastName,
@@ -60,18 +54,20 @@ export function createContactRepository(db: Database) {
         updatedAt: contacts.updatedAt,
       }[sortBy] ?? contacts.createdAt;
 
-      const rows = await db
-        .select()
-        .from(contacts)
-        .where(and(...conditions))
-        .orderBy(orderFn(sortColumn), desc(contacts.id))
-        .limit(fetchLimit);
+      const whereClause = and(...conditions);
 
-      const hasMore = rows.length > limit;
-      const data = hasMore ? rows.slice(0, limit) : rows;
-      const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]!.id : null;
+      const [countResult, rows] = await Promise.all([
+        db.select({ count: sql<number>`count(*)::int` }).from(contacts).where(whereClause),
+        db.select().from(contacts).where(whereClause)
+          .orderBy(orderFn(sortColumn), desc(contacts.id))
+          .limit(pageSize).offset(offset),
+      ]);
 
-      return { data, nextCursor, hasMore };
+      const total = countResult[0]?.count ?? 0;
+      return {
+        data: rows,
+        pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      };
     },
 
     async findById(workspaceId: string, id: string) {
@@ -216,35 +212,30 @@ export function createContactRepository(db: Database) {
       data: Partial<UpdateContactInput>,
     ) {
       if (ids.length === 0) return 0;
-      const setData: Record<string, unknown> = {
-        ...data,
-        updatedAt: new Date(),
-      };
-      if (data.tags !== undefined) {
-        const rows = await db
-          .select({ id: contacts.id, tags: contacts.tags })
-          .from(contacts)
-          .where(
-            and(
-              eq(contacts.workspaceId, workspaceId),
-              isNull(contacts.deletedAt),
-              inArray(contacts.id, ids),
-            ),
-          );
-        let updated = 0;
-        for (const row of rows) {
-          const existing = (row.tags ?? []) as string[];
-          const merged = [...new Set([...existing, ...data.tags!])];
-          const [r] = await db
-            .update(contacts)
-            .set({ tags: merged, updatedAt: new Date() })
-            .where(eq(contacts.id, row.id))
-            .returning();
-          if (r) updated++;
-        }
-        return updated;
+
+      if (data.tags !== undefined && data.tags.length > 0) {
+        const newTags = data.tags;
+        const result = await db.execute(
+          sql`UPDATE contacts
+              SET tags = (
+                SELECT ARRAY(SELECT DISTINCT unnest_val
+                  FROM unnest(COALESCE(tags, '{}') || ${newTags}::text[]) AS unnest_val)
+              ),
+              updated_at = now()
+              WHERE workspace_id = ${workspaceId}
+                AND deleted_at IS NULL
+                AND id = ANY(${ids})`,
+        );
+        return (result as { rowCount?: number }).rowCount ?? 0;
       }
-      delete setData.tags;
+
+      const setData: Record<string, unknown> = { updatedAt: new Date() };
+      for (const [key, value] of Object.entries(data)) {
+        if (key !== "tags" && value !== undefined) {
+          setData[key] = value;
+        }
+      }
+
       const result = await db
         .update(contacts)
         .set(setData as Record<string, Date | string | number | null | string[]>)

@@ -19,6 +19,7 @@ function createMockRepo(): DealRepository {
     findStageById: vi.fn(),
     createPipeline: vi.fn(),
     createStage: vi.fn(),
+    createStages: vi.fn(),
     updateStage: vi.fn(),
   };
 }

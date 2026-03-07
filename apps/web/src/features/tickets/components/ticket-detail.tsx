@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   LifeBuoy,
   Pencil,
@@ -41,19 +42,22 @@ const STATUS_VARIANTS: Record<string, "error" | "default" | "warning" | "success
   closed: "secondary",
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  waiting: "Waiting",
-  resolved: "Resolved",
-  closed: "Closed",
-};
-
 interface TicketDetailProps {
   id: string;
 }
 
 export function TicketDetail({ id }: TicketDetailProps) {
+  const t = useTranslations("tickets");
+  const tc = useTranslations("common");
+
+  const STATUS_LABELS: Record<string, string> = {
+    open: t("open"),
+    in_progress: t("inProgress"),
+    waiting: t("waiting"),
+    resolved: t("resolved"),
+    closed: t("closed"),
+  };
+
   const router = useRouter();
   const { data, isLoading } = useTicket(id);
   const updateMutation = useUpdateTicket();
@@ -75,7 +79,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
   );
 
   const handleDelete = useCallback(() => {
-    if (!confirm("Are you sure you want to delete this ticket?")) return;
+    if (!confirm(t("confirmDeleteTicket"))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => router.push("/tickets"),
     });
@@ -100,10 +104,10 @@ export function TicketDetail({ id }: TicketDetailProps) {
           <LifeBuoy size={40} strokeWidth={1.2} className="text-text-tertiary" />
         </div>
         <h2 className="text-lg font-semibold text-text-primary">
-          Ticket not found
+          {t("ticketNotFound")}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          This ticket may have been deleted.
+          {t("ticketNotFoundDescription")}
         </p>
         <Button
           variant="outline"
@@ -111,7 +115,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
           className="mt-5"
           onClick={() => router.push("/tickets")}
         >
-          Back to Tickets
+          {t("backToTickets")}
         </Button>
       </div>
     );
@@ -124,7 +128,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
     <div className="flex flex-col">
       <Header
         breadcrumbs={[
-          { label: "Tickets", href: "/tickets" },
+          { label: t("title"), href: "/tickets" },
           { label: ticket.subject },
         ]}
         actions={
@@ -132,18 +136,18 @@ export function TicketDetail({ id }: TicketDetailProps) {
             {canResolve && (
               <Button variant="outline" size="sm" onClick={handleResolve} disabled={resolveMutation.isPending}>
                 <CheckCircle2 size={14} />
-                Resolve
+                {t("resolve")}
               </Button>
             )}
             {canClose && (
               <Button variant="outline" size="sm" onClick={handleClose} disabled={closeMutation.isPending}>
                 <XCircle size={14} />
-                Close
+                {tc("close")}
               </Button>
             )}
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               <Pencil size={14} />
-              Edit
+              {tc("edit")}
             </Button>
             <Button
               variant="ghost"
@@ -194,7 +198,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
                 type="button"
                 className="border-b-2 border-primary px-4 pb-3 pt-3 text-sm font-medium text-primary"
               >
-                Activities
+                {t("activities")}
               </button>
             </div>
             <div className="p-4">
@@ -207,10 +211,10 @@ export function TicketDetail({ id }: TicketDetailProps) {
         <aside className="w-full shrink-0 lg:w-80">
           <div className="rounded-lg border border-border bg-surface p-4">
             <h3 className="mb-4 text-[13px] font-semibold text-text-primary">
-              Details
+              {t("details")}
             </h3>
             <div className="flex flex-col gap-5">
-              <DetailRow icon={Calendar} label="Created">
+              <DetailRow icon={Calendar} label={t("created")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {new Date(ticket.createdAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -220,7 +224,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Clock} label="Last updated">
+              <DetailRow icon={Clock} label={t("lastUpdated")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {new Date(ticket.updatedAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -231,7 +235,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
               </DetailRow>
 
               {ticket.resolvedAt && (
-                <DetailRow icon={CheckCircle2} label="Resolved">
+                <DetailRow icon={CheckCircle2} label={t("resolved")}>
                   <span className="text-sm text-text-secondary tabular-nums">
                     {new Date(ticket.resolvedAt).toLocaleDateString("en-US", {
                       month: "long",
@@ -243,7 +247,7 @@ export function TicketDetail({ id }: TicketDetailProps) {
               )}
 
               {ticket.closedAt && (
-                <DetailRow icon={XCircle} label="Closed">
+                <DetailRow icon={XCircle} label={t("closed")}>
                   <span className="text-sm text-text-secondary tabular-nums">
                     {new Date(ticket.closedAt).toLocaleDateString("en-US", {
                       month: "long",

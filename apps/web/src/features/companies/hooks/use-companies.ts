@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { PAGINATION } from "@relate/config";
 import type { CompanyListQuery } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface CompanyData {
   id: string;
@@ -21,30 +21,40 @@ interface CompanyData {
   updatedAt: string;
 }
 
-interface CompanyListResponse {
-  data: CompanyData[];
-  nextCursor: string | null;
-  hasMore: boolean;
+interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
-export function useCompanies(filters: Partial<CompanyListQuery> = {}) {
+interface CompanyListResponse {
+  data: CompanyData[];
+  pagination: PaginationMeta;
+}
+
+function buildParams(
+  filters: Partial<CompanyListQuery>,
+  page: number,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  params.set("pageSize", String(PAGINATION.DEFAULT_PAGE_SIZE));
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  return params;
+}
+
+export function useCompanies(filters: Partial<CompanyListQuery> = {}, page = 1) {
   return useQuery({
-    queryKey: ["companies", filters],
+    queryKey: ["companies", filters, page],
     queryFn: async (): Promise<CompanyListResponse> => {
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(filters)) {
-        if (value !== undefined && value !== "") {
-          params.set(key, String(value));
-        }
-      }
-
-      const url = `${API_URL}/api/v1/companies${params.toString() ? `?${params}` : ""}`;
-      const res = await fetch(url, { credentials: "include" });
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch companies");
-      }
-
+      const params = buildParams(filters, page);
+      const res = await fetchWithAuth(`${API_URL}/api/v1/companies?${params}`);
+      if (!res.ok) throw new Error("Failed to fetch companies");
       return res.json();
     },
   });

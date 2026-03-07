@@ -1,4 +1,4 @@
-import { and, eq, isNull, ilike, desc, asc, gt, lt, sql, lte, ne } from "drizzle-orm";
+import { and, eq, isNull, ilike, desc, asc, lt, sql, ne } from "drizzle-orm";
 import type { Database } from "@relate/db";
 import { tasks } from "@relate/db";
 import type { TaskListQuery, CreateTaskInput, UpdateTaskInput } from "@relate/validators";
@@ -6,64 +6,27 @@ import type { TaskListQuery, CreateTaskInput, UpdateTaskInput } from "@relate/va
 export function createTaskRepository(db: Database) {
   return {
     async findAll(workspaceId: string, query: TaskListQuery) {
-      const {
-        cursor,
-        limit,
-        q,
-        status,
-        priority,
-        assigneeId,
-        contactId,
-        dealId,
-        overdue,
-        sortBy,
-        sortOrder,
-      } = query;
-      const fetchLimit = limit + 1;
+      const { page, pageSize, q, status, priority, assigneeId, contactId, dealId, overdue, sortBy, sortOrder } = query;
+      const offset = (page - 1) * pageSize;
 
       const conditions = [
         eq(tasks.workspaceId, workspaceId),
         isNull(tasks.deletedAt),
       ];
 
-      if (q) {
-        conditions.push(
-          ilike(tasks.title, `%${q}%`),
-        );
-      }
-
-      if (status) {
-        conditions.push(eq(tasks.status, status));
-      }
-
-      if (priority) {
-        conditions.push(eq(tasks.priority, priority));
-      }
-
-      if (assigneeId) {
-        conditions.push(eq(tasks.assigneeId, assigneeId));
-      }
-
-      if (contactId) {
-        conditions.push(eq(tasks.contactId, contactId));
-      }
-
-      if (dealId) {
-        conditions.push(eq(tasks.dealId, dealId));
-      }
+      if (q) conditions.push(ilike(tasks.title, `%${q}%`));
+      if (status) conditions.push(eq(tasks.status, status));
+      if (priority) conditions.push(eq(tasks.priority, priority));
+      if (assigneeId) conditions.push(eq(tasks.assigneeId, assigneeId));
+      if (contactId) conditions.push(eq(tasks.contactId, contactId));
+      if (dealId) conditions.push(eq(tasks.dealId, dealId));
 
       if (overdue) {
         conditions.push(lt(tasks.dueDate, new Date()));
         conditions.push(ne(tasks.status, "done"));
       }
 
-      if (cursor) {
-        const direction = sortOrder === "asc" ? gt : lt;
-        conditions.push(direction(tasks.id, cursor));
-      }
-
       const orderFn = sortOrder === "asc" ? asc : desc;
-
       const sortColumn = {
         title: tasks.title,
         status: tasks.status,
@@ -72,18 +35,20 @@ export function createTaskRepository(db: Database) {
         createdAt: tasks.createdAt,
       }[sortBy] ?? tasks.createdAt;
 
-      const rows = await db
-        .select()
-        .from(tasks)
-        .where(and(...conditions))
-        .orderBy(orderFn(sortColumn), desc(tasks.id))
-        .limit(fetchLimit);
+      const whereClause = and(...conditions);
 
-      const hasMore = rows.length > limit;
-      const data = hasMore ? rows.slice(0, limit) : rows;
-      const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]!.id : null;
+      const [countResult, rows] = await Promise.all([
+        db.select({ count: sql<number>`count(*)::int` }).from(tasks).where(whereClause),
+        db.select().from(tasks).where(whereClause)
+          .orderBy(orderFn(sortColumn), desc(tasks.id))
+          .limit(pageSize).offset(offset),
+      ]);
 
-      return { data, nextCursor, hasMore };
+      const total = countResult[0]?.count ?? 0;
+      return {
+        data: rows,
+        pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      };
     },
 
     async findById(workspaceId: string, id: string) {

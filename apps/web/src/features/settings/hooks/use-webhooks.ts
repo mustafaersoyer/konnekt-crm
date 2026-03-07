@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export interface WebhookData {
   id: string;
@@ -19,9 +18,7 @@ export function useWebhooks() {
   return useQuery({
     queryKey: ["webhooks"],
     queryFn: async (): Promise<{ data: WebhookData[] }> => {
-      const res = await fetch(`${API_URL}/api/v1/webhooks`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/webhooks`);
       if (!res.ok) throw new Error("Failed to fetch webhooks");
       return res.json();
     },

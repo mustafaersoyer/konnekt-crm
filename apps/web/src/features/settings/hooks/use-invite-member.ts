@@ -3,8 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { InviteMemberInput } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useInviteMember(workspaceId: string | undefined) {
   const queryClient = useQueryClient();
@@ -12,12 +11,11 @@ export function useInviteMember(workspaceId: string | undefined) {
   return useMutation({
     mutationFn: async (data: InviteMemberInput) => {
       if (!workspaceId) throw new Error("No workspace");
-      const res = await fetch(
+      const res = await fetchWithAuth(
         `${API_URL}/api/v1/workspaces/${workspaceId}/members`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify(data),
         },
       );

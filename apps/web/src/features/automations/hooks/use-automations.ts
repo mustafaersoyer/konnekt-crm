@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export interface AutomationData {
   id: string;
@@ -28,9 +27,7 @@ export function useAutomations() {
   return useQuery({
     queryKey: ["automations"],
     queryFn: async (): Promise<AutomationListResponse> => {
-      const res = await fetch(`${API_URL}/api/v1/automations`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/automations`);
 
       if (!res.ok) {
         throw new Error("Failed to fetch automations");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm, type FieldValues } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createContactSchema } from "@relate/validators";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,8 @@ export function ContactForm({
   isSubmitting,
   mode = "create",
 }: ContactFormProps) {
+  const t = useTranslations("contacts");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -60,19 +63,19 @@ export function ContactForm({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "New Contact" : "Edit Contact"}
+            {mode === "create" ? t("addContact") : t("editContact")}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Add a new contact to your workspace."
-              : "Update the contact information."}
+              ? t("addDescription")
+              : t("editDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="firstName">First name</Label>
+              <Label htmlFor="firstName">{t("firstName")}</Label>
               <Input
                 id="firstName"
                 placeholder="John"
@@ -85,7 +88,7 @@ export function ContactForm({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="lastName">Last name</Label>
+              <Label htmlFor="lastName">{t("lastName")}</Label>
               <Input
                 id="lastName"
                 placeholder="Doe"
@@ -95,7 +98,7 @@ export function ContactForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <Input
               id="email"
               type="email"
@@ -110,7 +113,7 @@ export function ContactForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">{t("phone")}</Label>
             <Input
               id="phone"
               placeholder="+49 170 1234567"
@@ -119,7 +122,7 @@ export function ContactForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">{t("jobTitle")}</Label>
             <Input
               id="title"
               placeholder="CTO"
@@ -130,15 +133,15 @@ export function ContactForm({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Saving..."
+                ? tc("saving")
                 : mode === "create"
-                  ? "Create Contact"
-                  : "Save Changes"}
+                  ? t("createContact")
+                  : tc("saveChanges")}
             </Button>
           </DialogFooter>
         </form>

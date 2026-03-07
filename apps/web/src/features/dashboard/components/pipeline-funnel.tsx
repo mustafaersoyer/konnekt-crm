@@ -3,6 +3,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { usePipelineFunnel } from "../hooks/use-pipeline-funnel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslations } from "next-intl";
 import { Target } from "lucide-react";
 
 function formatCurrency(value: number): string {
@@ -15,6 +16,7 @@ function formatCurrency(value: number): string {
 }
 
 export function PipelineFunnel() {
+  const t = useTranslations("dashboard");
   const { data, isLoading } = usePipelineFunnel();
   const stages = data?.data ?? [];
 
@@ -33,8 +35,8 @@ export function PipelineFunnel() {
         <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
           <Target size={20} className="text-text-tertiary" />
         </div>
-        <p className="mt-3 text-sm font-medium text-text-secondary">No pipeline configured</p>
-        <p className="mt-1 text-xs text-text-tertiary">Create a pipeline to see the funnel here.</p>
+        <p className="mt-3 text-sm font-medium text-text-secondary">{t("noPipelineConfigured")}</p>
+        <p className="mt-1 text-xs text-text-tertiary">{t("noPipelineHint")}</p>
       </div>
     );
   }
@@ -42,9 +44,9 @@ export function PipelineFunnel() {
   return (
     <div className="flex h-full flex-col rounded-lg border border-border bg-surface p-4">
       <div className="border-b border-border px-3 py-2">
-        <p className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">Pipeline Funnel</p>
+        <p className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">{t("pipelineFunnel")}</p>
         <h3 className="mt-0.5 text-[11px] text-text-secondary">
-            {stages.reduce((s, st) => s + (st.dealCount ?? 0), 0)} deals across {stages.length} stages
+            {t("dealsAcrossStages", { deals: stages.reduce((s, st) => s + (st.dealCount ?? 0), 0), stages: stages.length })}
         </h3>
       </div>
       <div className="flex-1" style={{ minHeight: 200, width: "100%" }}>
@@ -63,7 +65,7 @@ export function PipelineFunnel() {
               formatter={(value, _name, item) => {
                 const payload = (item?.payload ?? item) as { totalValue?: number } | undefined;
                 const numValue = typeof value === "number" ? value : 0;
-                return [`${numValue} deals · ${formatCurrency(payload?.totalValue ?? 0)}`, ""];
+                return [`${numValue} ${t("deals")} · ${formatCurrency(payload?.totalValue ?? 0)}`, ""];
               }}
               contentStyle={{
                 backgroundColor: "#2C2D36",

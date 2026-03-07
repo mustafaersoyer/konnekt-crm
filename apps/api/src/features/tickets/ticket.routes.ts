@@ -10,6 +10,7 @@ import { workspaceContext, getWorkspaceContext } from "../../middleware/workspac
 import { createTicketRepository } from "./ticket.repository";
 import { createTicketService } from "./ticket.service";
 import { createDb } from "@relate/db";
+import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const ticketResponseSchema = z.object({
   id: z.string().uuid(),
@@ -55,8 +56,12 @@ const listRoute = createRoute({
         "application/json": {
           schema: z.object({
             data: z.array(ticketResponseSchema),
-            nextCursor: z.string().nullable(),
-            hasMore: z.boolean(),
+            pagination: z.object({
+              page: z.number(),
+              pageSize: z.number(),
+              total: z.number(),
+              totalPages: z.number(),
+            }),
           }),
         },
       },
@@ -306,8 +311,7 @@ export function createTicketRouter(databaseUrl: string) {
     return c.json(
       {
         data: (result.data as TicketRow[]).map(serializeTicket),
-        nextCursor: result.nextCursor,
-        hasMore: result.hasMore,
+        pagination: result.pagination,
       },
       200,
     );
@@ -326,6 +330,16 @@ export function createTicketRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const ticket = await service.create(ctx, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "created",
+      entityType: "ticket",
+      entityId: ticket.id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeTicket(ticket as TicketRow) }, 201);
   });
 
@@ -335,6 +349,16 @@ export function createTicketRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const ticket = await service.update(ctx, id, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "updated",
+      entityType: "ticket",
+      entityId: id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeTicket(ticket as TicketRow) }, 200);
   });
 
@@ -342,6 +366,15 @@ export function createTicketRouter(databaseUrl: string) {
     const { id } = c.req.valid("param");
     const ctx = getWorkspaceContext(c);
     await service.delete(ctx, id);
+
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "deleted",
+      entityType: "ticket",
+      entityId: id,
+      ...meta,
+    });
 
     return c.json({ message: "Ticket deleted" }, 200);
   });

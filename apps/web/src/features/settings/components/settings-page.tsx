@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Header } from "@/components/layout/header";
 import { cn } from "@/lib/utils";
 import { GeneralSettings } from "./general-settings";
@@ -12,25 +13,32 @@ import { WebhooksSettings } from "./webhooks-settings";
 import { EmailSettings } from "./email-settings";
 import { DangerZoneSettings } from "./danger-zone-settings";
 
-const tabs = [
-  { id: "general", label: "General" },
-  { id: "pipeline", label: "Pipeline" },
-  { id: "custom-fields", label: "Custom Fields" },
-  { id: "team", label: "Team" },
-  { id: "api-keys", label: "API Keys" },
-  { id: "webhooks", label: "Webhooks" },
-  { id: "email", label: "Email" },
-  { id: "danger-zone", label: "Danger Zone" },
-] as const;
+const TAB_IDS = ["general", "pipeline", "custom-fields", "team", "api-keys", "webhooks", "email", "danger-zone"] as const;
 
-type TabId = (typeof tabs)[number]["id"];
+type TabId = (typeof TAB_IDS)[number];
+
+function useTabs() {
+  const t = useTranslations("settings");
+  return [
+    { id: "general" as const, label: t("general") },
+    { id: "pipeline" as const, label: t("pipelines") },
+    { id: "custom-fields" as const, label: t("customFields") },
+    { id: "team" as const, label: t("team") },
+    { id: "api-keys" as const, label: t("apiKeys") },
+    { id: "webhooks" as const, label: t("webhooks") },
+    { id: "email" as const, label: t("emailSettings") },
+    { id: "danger-zone" as const, label: t("dangerZone") },
+  ];
+}
 
 export function SettingsPage() {
+  const t = useTranslations("settings");
+  const tabs = useTabs();
   const [activeTab, setActiveTab] = useState<TabId>("general");
 
   return (
     <div className="flex flex-col">
-      <Header breadcrumbs={[{ label: "Settings" }]} />
+      <Header breadcrumbs={[{ label: t("title") }]} />
 
       <div className="flex flex-col gap-6 p-4">
         {/* Tab navigation */}

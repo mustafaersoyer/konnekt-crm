@@ -4,6 +4,7 @@ import { FileText, Phone, Mail, Calendar, Zap, Activity } from "lucide-react";
 import { useRecentActivity } from "../hooks/use-recent-activity";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 type TypeCfg = { icon: React.ComponentType<{ size?: number; className?: string }>; color: string; bg: string };
 
@@ -34,6 +35,7 @@ function timeAgo(dateStr: string): string {
 }
 
 export function RecentActivityWidget() {
+  const t = useTranslations("dashboard");
   const { data, isLoading } = useRecentActivity();
   const items = data?.data ?? [];
 
@@ -58,8 +60,8 @@ export function RecentActivityWidget() {
   return (
     <div className="flex h-full flex-col rounded-lg border border-border bg-surface p-4">
       <div className="mb-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-text-tertiary">Recent Activity</p>
-        <h3 className="mt-0.5 text-xs font-medium text-text-primary">Latest updates across your workspace</h3>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-text-tertiary">{t("recentActivity")}</p>
+        <h3 className="mt-0.5 text-xs font-medium text-text-primary">{t("recentActivityDescription")}</h3>
       </div>
 
       {items.length === 0 ? (
@@ -67,8 +69,8 @@ export function RecentActivityWidget() {
           <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
             <Activity size={20} className="text-text-tertiary" />
           </div>
-          <p className="mt-3 text-sm font-medium text-text-secondary">No recent activity</p>
-          <p className="mt-1 text-xs text-text-tertiary">Actions and updates will appear here.</p>
+          <p className="mt-3 text-sm font-medium text-text-secondary">{t("noRecentActivity")}</p>
+          <p className="mt-1 text-xs text-text-tertiary">{t("noRecentActivityHint")}</p>
         </div>
       ) : (
         <div className="relative flex flex-col">
@@ -93,7 +95,7 @@ export function RecentActivityWidget() {
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col pt-0.5">
                   <span className="truncate text-[13px] font-medium text-text-primary">
-                    {item.title ?? `New ${item.type}`}
+                    {item.title ?? t("newActivity", { type: item.type })}
                   </span>
                   {item.body && (
                     <span className="mt-0.5 line-clamp-1 text-[12px] text-text-tertiary">

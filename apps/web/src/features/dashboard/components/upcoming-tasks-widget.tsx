@@ -5,21 +5,22 @@ import { CheckSquare, AlertTriangle, Clock, ArrowRight, CheckCircle2 } from "luc
 import { useUpcomingTasks } from "../hooks/use-upcoming-tasks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface PriorityStyle {
   color: string;
   bg: string;
-  label: string;
+  tKey: string;
 }
 
 const priorityConfig: Record<string, PriorityStyle> = {
-  urgent: { color: "text-error", bg: "bg-error/10", label: "Urgent" },
-  high: { color: "text-warning", bg: "bg-warning/10", label: "High" },
-  medium: { color: "text-entity-deals", bg: "bg-entity-deals/10", label: "Medium" },
-  low: { color: "text-text-tertiary", bg: "bg-muted", label: "Low" },
+  urgent: { color: "text-error", bg: "bg-error/10", tKey: "priorityUrgent" },
+  high: { color: "text-warning", bg: "bg-warning/10", tKey: "priorityHigh" },
+  medium: { color: "text-entity-deals", bg: "bg-entity-deals/10", tKey: "priorityMedium" },
+  low: { color: "text-text-tertiary", bg: "bg-muted", tKey: "priorityLow" },
 };
 
-const FALLBACK_PRIORITY: PriorityStyle = { color: "text-text-tertiary", bg: "bg-muted", label: "Low" };
+const FALLBACK_PRIORITY: PriorityStyle = { color: "text-text-tertiary", bg: "bg-muted", tKey: "priorityLow" };
 
 function isOverdue(dateStr: string | null): boolean {
   if (!dateStr) return false;
@@ -39,6 +40,7 @@ function formatDate(dateStr: string | null): string {
 }
 
 export function UpcomingTasksWidget() {
+  const t = useTranslations("dashboard");
   const { data, isLoading } = useUpcomingTasks();
   const tasks = data?.data ?? [];
 
@@ -63,16 +65,16 @@ export function UpcomingTasksWidget() {
     <div className="flex h-full flex-col rounded-lg border border-border bg-surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-text-tertiary">Upcoming Tasks</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-text-tertiary">{t("upcomingTasks")}</p>
           <h3 className="mt-0.5 text-xs font-medium text-text-primary">
-            {tasks.length} {tasks.length === 1 ? "task" : "tasks"} pending
+            {t("tasksPending", { count: tasks.length })}
           </h3>
         </div>
         <Link
           href="/tasks"
           className="flex items-center gap-1 text-[11px] font-semibold text-primary transition-colors hover:text-primary-hover"
         >
-          View all
+          {t("viewAll")}
           <ArrowRight size={12} />
         </Link>
       </div>
@@ -82,8 +84,8 @@ export function UpcomingTasksWidget() {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/10">
             <CheckCircle2 size={20} className="text-success" />
           </div>
-          <p className="mt-3 text-sm font-medium text-text-secondary">All caught up!</p>
-          <p className="mt-1 text-xs text-text-tertiary">No upcoming tasks right now.</p>
+          <p className="mt-3 text-sm font-medium text-text-secondary">{t("allCaughtUp")}</p>
+          <p className="mt-1 text-xs text-text-tertiary">{t("noUpcomingTasksHint")}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-1">
@@ -117,7 +119,7 @@ export function UpcomingTasksWidget() {
                   </span>
                 </div>
                 <span className={cn("rounded-md px-2 py-0.5 text-[10px] font-semibold", priority.bg, priority.color)}>
-                  {priority.label}
+                  {t(priority.tKey)}
                 </span>
               </div>
             );

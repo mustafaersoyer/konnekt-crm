@@ -3,18 +3,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { CreateContactInput, UpdateContactInput } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useCreateContact() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CreateContactInput) => {
-      const res = await fetch(`${API_URL}/api/v1/contacts`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/contacts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -40,10 +38,9 @@ export function useUpdateContact() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: UpdateContactInput }) => {
-      const res = await fetch(`${API_URL}/api/v1/contacts/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/contacts/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -54,13 +51,42 @@ export function useUpdateContact() {
 
       return res.json();
     },
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ["contacts"] });
+      await queryClient.cancelQueries({ queryKey: ["contacts", id] });
+
+      const previousContacts = queryClient.getQueryData(["contacts"]);
+      const previousContact = queryClient.getQueryData(["contacts", id]);
+
+      queryClient.setQueryData(["contacts"], (old: unknown) => {
+        if (!Array.isArray(old)) return old;
+        return old.map((c: Record<string, unknown>) =>
+          c.id === id ? { ...c, ...data } : c,
+        );
+      });
+
+      queryClient.setQueryData(["contacts", id], (old: unknown) => {
+        if (!old || typeof old !== "object") return old;
+        return { ...old, ...data };
+      });
+
+      return { previousContacts, previousContact };
+    },
+    onError: (error: Error, variables, context) => {
+      if (context?.previousContacts) {
+        queryClient.setQueryData(["contacts"], context.previousContacts);
+      }
+      if (context?.previousContact) {
+        queryClient.setQueryData(["contacts", variables.id], context.previousContact);
+      }
+      toast.error(error.message);
+    },
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["contacts"] });
-      queryClient.invalidateQueries({ queryKey: ["contacts", variables.id] });
       toast.success("Contact updated successfully");
     },
-    onError: (error: Error) => {
-      toast.error(error.message);
+    onSettled: (_data, _error, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["contacts"] });
+      queryClient.invalidateQueries({ queryKey: ["contacts", variables.id] });
     },
   });
 }
@@ -70,9 +96,8 @@ export function useDeleteContact() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`${API_URL}/api/v1/contacts/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/contacts/${id}`, {
         method: "DELETE",
-        credentials: "include",
       });
 
       if (!res.ok) {
@@ -81,12 +106,29 @@ export function useDeleteContact() {
 
       return res.json();
     },
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["contacts"] });
+
+      const previousContacts = queryClient.getQueryData(["contacts"]);
+
+      queryClient.setQueryData(["contacts"], (old: unknown) => {
+        if (!Array.isArray(old)) return old;
+        return old.filter((c: Record<string, unknown>) => c.id !== id);
+      });
+
+      return { previousContacts };
+    },
+    onError: (error: Error, _id, context) => {
+      if (context?.previousContacts) {
+        queryClient.setQueryData(["contacts"], context.previousContacts);
+      }
+      toast.error(error.message);
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["contacts"] });
       toast.success("Contact deleted successfully");
     },
-    onError: (error: Error) => {
-      toast.error(error.message);
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["contacts"] });
     },
   });
 }
@@ -100,10 +142,9 @@ export function useBatchContacts() {
       ids: string[];
       data?: Record<string, unknown>;
     }) => {
-      const res = await fetch(`${API_URL}/api/v1/contacts/batch`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/contacts/batch`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(params),
       });
 

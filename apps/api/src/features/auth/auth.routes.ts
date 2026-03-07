@@ -1,4 +1,6 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
+import { setCookie, deleteCookie } from "hono/cookie";
+import type { Context } from "hono";
 import {
   registerSchema,
   loginSchema,
@@ -6,12 +8,33 @@ import {
   resetPasswordSchema,
   changePasswordSchema,
 } from "@relate/validators";
-import { requireAuth } from "../../middleware/auth";
+import { requireAuth, AUTH_COOKIE_NAME } from "../../middleware/auth";
 import { createAuthRepository } from "./auth.repository";
 import { createAuthService } from "./auth.service";
 import { createWorkspaceRepository } from "../workspaces/workspace.repository";
 import { createWorkspaceService } from "../workspaces/workspace.service";
 import { createDb } from "@relate/db";
+
+const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
+
+function setAuthCookie(c: Context, token: string) {
+  setCookie(c, AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "Lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+  });
+}
+
+function clearAuthCookie(c: Context) {
+  deleteCookie(c, AUTH_COOKIE_NAME, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "Lax",
+    path: "/",
+  });
+}
 
 const userSchema = z.object({
   id: z.string().uuid(),
@@ -190,12 +213,14 @@ export function createAuthRouter(databaseUrl: string) {
   router.openapi(registerRoute, async (c) => {
     const body = c.req.valid("json");
     const result = await authService.register(body);
+    setAuthCookie(c, result.token);
     return c.json(result, 201);
   });
 
   router.openapi(loginRoute, async (c) => {
     const body = c.req.valid("json");
     const result = await authService.login(body);
+    setAuthCookie(c, result.token);
     return c.json(result, 200);
   });
 
@@ -214,9 +239,9 @@ export function createAuthRouter(databaseUrl: string) {
   const protectedRouter = new OpenAPIHono();
   protectedRouter.use("*", requireAuth);
   protectedRouter.openapi(logoutRoute, async (c) => {
-    const authHeader = c.req.header("authorization");
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const token = c.get("sessionToken") as string | undefined;
     if (token) await authService.logout(token);
+    clearAuthCookie(c);
     return c.json({ message: "Logged out" }, 200);
   });
   protectedRouter.openapi(meRoute, async (c) => {

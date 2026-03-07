@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relate-api
+  namespace: relate
+  labels:
+    app: relate-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: relate-api
+  template:
+    metadata:
+      labels:
+        app: relate-api
+    spec:
+      containers:
+        - name: api
+          image: relate-api:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: relate-config
+            - secretRef:
+                name: relate-secrets
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 10

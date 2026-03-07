@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export interface EmailTemplateData {
   id: string;
@@ -19,9 +18,7 @@ export function useEmailTemplates() {
   return useQuery({
     queryKey: ["email-templates"],
     queryFn: async (): Promise<{ data: EmailTemplateData[] }> => {
-      const res = await fetch(`${API_URL}/api/v1/email/templates`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/email/templates`);
       if (!res.ok) throw new Error("Failed to fetch email templates");
       return res.json();
     },

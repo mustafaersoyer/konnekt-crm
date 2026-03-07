@@ -1,9 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { usePipelines } from "@/features/deals/hooks/use-pipelines";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function PipelineSettings() {
+  const t = useTranslations("settings");
   const { data, isLoading } = usePipelines();
   const pipelines = data?.data ?? [];
 
@@ -41,7 +43,7 @@ export function PipelineSettings() {
               )}
             </div>
             <p className="mt-1 text-xs text-text-tertiary">
-              {pipeline.stages.length} stages
+              {pipeline.stages.length} {t("stages")}
             </p>
 
             <div className="mt-4 flex flex-col gap-1">

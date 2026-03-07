@@ -7,15 +7,31 @@ export interface WorkspaceContext {
 export type UserRole = "owner" | "admin" | "member" | "viewer";
 
 export interface PaginationParams {
-  cursor?: string;
-  limit?: number;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
 export interface PaginatedResponse<T> {
   data: T[];
+  pagination: PaginationMeta;
+}
+
+export interface CursorPaginationParams {
+  cursor?: string;
+  limit?: number;
+}
+
+export interface CursorPaginatedResponse<T> {
+  data: T[];
   nextCursor: string | null;
   hasMore: boolean;
-  total?: number;
 }
 
 export interface ApiErrorResponse {

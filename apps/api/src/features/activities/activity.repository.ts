@@ -1,7 +1,8 @@
-import { and, eq, desc, lt, sql } from "drizzle-orm";
+import { and, eq, desc, sql } from "drizzle-orm";
 import type { Database } from "@relate/db";
 import { activities } from "@relate/db";
 import type { ActivityListQuery, CreateActivityInput } from "@relate/validators";
+import { encodeCursor, decodeCursor, keysetCondition } from "../../lib/cursor";
 
 export function createActivityRepository(db: Database) {
   return {
@@ -18,7 +19,16 @@ export function createActivityRepository(db: Database) {
       if (type) conditions.push(eq(activities.type, type));
 
       if (cursor) {
-        conditions.push(lt(activities.createdAt, new Date(cursor)));
+        const decoded = decodeCursor(cursor);
+        conditions.push(
+          keysetCondition(
+            activities.createdAt,
+            activities.id,
+            decoded,
+            "desc",
+            (v) => (v ? new Date(v as string) : v),
+          ),
+        );
       }
 
       const rows = await db
@@ -31,7 +41,9 @@ export function createActivityRepository(db: Database) {
       const hasMore = rows.length > limit;
       const data = hasMore ? rows.slice(0, limit) : rows;
       const last = data[data.length - 1];
-      const nextCursor = hasMore && last ? last.createdAt.toISOString() : null;
+      const nextCursor = hasMore && last
+        ? encodeCursor(last.createdAt, last.id)
+        : null;
 
       return { data, nextCursor, hasMore };
     },

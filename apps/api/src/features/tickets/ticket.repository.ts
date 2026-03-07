@@ -1,4 +1,4 @@
-import { and, eq, isNull, ilike, desc, asc, gt, lt, sql } from "drizzle-orm";
+import { and, eq, isNull, ilike, desc, asc, sql } from "drizzle-orm";
 import type { Database } from "@relate/db";
 import { tickets, ticketComments } from "@relate/db";
 import type { TicketListQuery, CreateTicketInput, UpdateTicketInput } from "@relate/validators";
@@ -6,27 +6,19 @@ import type { TicketListQuery, CreateTicketInput, UpdateTicketInput } from "@rel
 export function createTicketRepository(db: Database) {
   return {
     async findAll(workspaceId: string, query: TicketListQuery) {
-      const { cursor, limit, q, status, priority, assigneeId, contactId, sortBy, sortOrder } =
-        query;
-      const fetchLimit = limit + 1;
+      const { page, pageSize, q, status, priority, assigneeId, contactId, sortBy, sortOrder } = query;
+      const offset = (page - 1) * pageSize;
 
       const conditions = [
         eq(tickets.workspaceId, workspaceId),
         isNull(tickets.deletedAt),
       ];
 
-      if (q) {
-        conditions.push(ilike(tickets.subject, `%${q}%`));
-      }
+      if (q) conditions.push(ilike(tickets.subject, `%${q}%`));
       if (status) conditions.push(eq(tickets.status, status));
       if (priority) conditions.push(eq(tickets.priority, priority));
       if (assigneeId) conditions.push(eq(tickets.assigneeId, assigneeId));
       if (contactId) conditions.push(eq(tickets.contactId, contactId));
-
-      if (cursor) {
-        const direction = sortOrder === "asc" ? gt : lt;
-        conditions.push(direction(tickets.id, cursor));
-      }
 
       const orderFn = sortOrder === "asc" ? asc : desc;
       const sortColumn = {
@@ -37,18 +29,20 @@ export function createTicketRepository(db: Database) {
         updatedAt: tickets.updatedAt,
       }[sortBy] ?? tickets.createdAt;
 
-      const rows = await db
-        .select()
-        .from(tickets)
-        .where(and(...conditions))
-        .orderBy(orderFn(sortColumn), desc(tickets.id))
-        .limit(fetchLimit);
+      const whereClause = and(...conditions);
 
-      const hasMore = rows.length > limit;
-      const data = hasMore ? rows.slice(0, limit) : rows;
-      const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]!.id : null;
+      const [countResult, rows] = await Promise.all([
+        db.select({ count: sql<number>`count(*)::int` }).from(tickets).where(whereClause),
+        db.select().from(tickets).where(whereClause)
+          .orderBy(orderFn(sortColumn), desc(tickets.id))
+          .limit(pageSize).offset(offset),
+      ]);
 
-      return { data, nextCursor, hasMore };
+      const total = countResult[0]?.count ?? 0;
+      return {
+        data: rows,
+        pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      };
     },
 
     async findById(workspaceId: string, id: string) {

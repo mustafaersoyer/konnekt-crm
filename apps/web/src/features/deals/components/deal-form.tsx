@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm, type FieldValues } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { createDealSchema } from "@relate/validators";
@@ -47,6 +48,8 @@ export function DealForm({
   isSubmitting,
   mode = "create",
 }: DealFormProps) {
+  const t = useTranslations("deals");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -79,12 +82,12 @@ export function DealForm({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "New Deal" : "Edit Deal"}
+            {mode === "create" ? t("addDeal") : t("editDeal")}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Add a new deal to your pipeline."
-              : "Update the deal information."}
+              ? t("addDealDescription")
+              : t("editDealDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -93,7 +96,7 @@ export function DealForm({
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">{t("dealTitleLabel")}</Label>
             <Input
               id="title"
               placeholder="Enterprise deal"
@@ -107,7 +110,7 @@ export function DealForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="value">Value</Label>
+            <Label htmlFor="value">{t("value")}</Label>
             <Input
               id="value"
               type="number"
@@ -119,7 +122,7 @@ export function DealForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="currency">Currency</Label>
+            <Label htmlFor="currency">{t("currency")}</Label>
             <Input
               id="currency"
               placeholder="EUR"
@@ -131,15 +134,15 @@ export function DealForm({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Saving..."
+                ? tc("saving")
                 : mode === "create"
-                  ? "Create Deal"
-                  : "Save Changes"}
+                  ? tc("create")
+                  : tc("saveChanges")}
             </Button>
           </DialogFooter>
         </form>

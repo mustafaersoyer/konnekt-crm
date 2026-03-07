@@ -142,6 +142,16 @@ const handleClick = (item: Contact | null) => {
 };
 ```
 
+## List Pagination
+
+All list endpoints return cursor-based pagination (`nextCursor`, `hasMore`). Frontend list hooks MUST use `useInfiniteQuery` and pass `cursor` + `limit` to the API.
+
+- Use `useInfiniteQuery` for list hooks (contacts, companies, deals, tickets, tasks).
+- Flatten pages: `data?.pages.flatMap((p) => p.data) ?? []`.
+- DataTable: pass `hasMore`, `onLoadMore`, `isLoadingMore` when the list supports pagination.
+- Show "Load more" button at table footer when `hasNextPage` is true.
+- Page size from `@relate/config` `PAGINATION.DEFAULT_PAGE_SIZE` (50).
+
 ## Performance & Scalability
 
 - Default to React Server Components. Only add `"use client"` when interactivity is required.
@@ -177,6 +187,42 @@ function createListHook<T>(endpoint: string, queryKey: string) {
       queryFn: () => client[endpoint].$get({ query: filters }),
     });
   };
+}
+```
+
+## Page Transitions & Loading States
+
+Next.js App Router'da sayfa geçişlerinde kullanıcıya anında feedback verilmeli. Sayfalar arasında "donma" hissi kabul edilemez.
+
+### Kurallar
+
+- **Her route segment'te `loading.tsx` OLMAK ZORUNDA.** Yeni bir sayfa/route oluşturulduğunda mutlaka `loading.tsx` dosyası da oluşturulmalı.
+- **Sayfalar client component olmalı.** Detail sayfalarında `"use client"` + `use(params)` pattern'i kullan. SSR ile `await params` kullanma — bu sayfa geçişini bloklar.
+- **Skeleton UI kullan.** `loading.tsx` dosyaları gerçek sayfa layout'una uygun Skeleton component'ler göstermeli.
+- **Detail component'ler kendi loading state'lerini de yönetmeli.** React Query `isLoading` durumunda internal skeleton göster — böylece hem route geçişinde hem data fetch sırasında skeleton görünür.
+
+```
+app/(dashboard)/contacts/
+  page.tsx           # "use client" — thin wrapper
+  loading.tsx        # Tablo skeleton — route geçişinde anında gösterilir
+  [id]/
+    page.tsx         # "use client" + use(params) — SSR yok
+    loading.tsx      # Detail skeleton — route geçişinde anında gösterilir
+```
+
+```typescript
+// ❌ BAD — server component, SSR ile sayfa geçişini bloklar
+export default async function DetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <Detail id={id} />;
+}
+
+// ✅ GOOD — client component, anında mount olur
+"use client";
+import { use } from "react";
+export default function DetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  return <Detail id={id} />;
 }
 ```
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createApiKeySchema, type CreateApiKeyInput } from "@relate/validators";
@@ -22,6 +23,8 @@ import { useApiKeys } from "../hooks/use-api-keys";
 import { useCreateApiKey, useDeleteApiKey } from "../hooks/use-api-key-mutations";
 
 export function ApiKeysSettings() {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const { data, isLoading } = useApiKeys();
@@ -56,20 +59,20 @@ export function ApiKeysSettings() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-text-primary">API Keys</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t("apiKeys")}</h3>
           <p className="mt-1 text-xs text-text-tertiary">
-            Create and manage API keys for programmatic access.
+            {t("apiKeysDescription")}
           </p>
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
           <Plus size={16} />
-          Create API Key
+          {t("createApiKey")}
         </Button>
       </div>
 
       {createdKey && (
         <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px]">
-          <p className="font-medium text-primary">Key created. Copy it now — it won&apos;t be shown again:</p>
+          <p className="font-medium text-primary">{t("keyCreatedCopyNow")}</p>
           <code className="mt-1 block break-all font-mono text-xs">{createdKey}</code>
           <Button
             size="sm"
@@ -77,7 +80,7 @@ export function ApiKeysSettings() {
             className="mt-2"
             onClick={() => setCreatedKey(null)}
           >
-            Dismiss
+            {t("dismiss")}
           </Button>
         </div>
       )}
@@ -85,10 +88,10 @@ export function ApiKeysSettings() {
       <div className="rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
           <Key size={16} className="text-text-tertiary" />
-          <h4 className="text-[13px] font-semibold text-text-primary">Keys</h4>
+          <h4 className="text-[13px] font-semibold text-text-primary">{t("keys")}</h4>
         </div>
         {keys.length === 0 ? (
-          <p className="mt-4 text-[13px] text-text-tertiary">No API keys yet.</p>
+          <p className="mt-4 text-[13px] text-text-tertiary">{t("noApiKeys")}</p>
         ) : (
           <div className="mt-4 flex flex-col gap-2">
             {keys.map((k) => (
@@ -138,6 +141,8 @@ function CreateApiKeyDialog({
   onSubmit: (data: CreateApiKeyInput) => void;
   isSubmitting?: boolean;
 }) {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -152,9 +157,9 @@ function CreateApiKeyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create API Key</DialogTitle>
+          <DialogTitle>{t("createApiKey")}</DialogTitle>
           <DialogDescription>
-            Give this key a name to identify its use.
+            {t("createApiKeyDescription")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -165,7 +170,7 @@ function CreateApiKeyDialog({
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{t("name")}</Label>
             <Input
               id="name"
               placeholder="e.g. Production"
@@ -178,11 +183,11 @@ function CreateApiKeyDialog({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating…" : "Create"}
+              {isSubmitting ? tc("creating") : tc("create")}
             </Button>
           </DialogFooter>
         </form>

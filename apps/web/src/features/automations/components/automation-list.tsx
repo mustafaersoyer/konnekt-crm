@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { Zap, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,8 @@ const TRIGGER_LABELS: Record<string, string> = {
 };
 
 export function AutomationList() {
+  const t = useTranslations("automations");
+  const tc = useTranslations("common");
   const [formOpen, setFormOpen] = useState(false);
 
   const { data, isLoading } = useAutomations();
@@ -50,7 +53,7 @@ export function AutomationList() {
   const columns: Column<AutomationData>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("name"),
       render: (row) => (
         <div className="flex flex-col">
           <span className="font-medium text-text-primary">{row.name}</span>
@@ -64,7 +67,7 @@ export function AutomationList() {
     },
     {
       key: "trigger",
-      header: "Trigger",
+      header: t("trigger"),
       render: (row) => (
         <span className="text-text-secondary">
           {TRIGGER_LABELS[row.triggerType] ?? row.triggerType}
@@ -74,7 +77,7 @@ export function AutomationList() {
     },
     {
       key: "status",
-      header: "Status",
+      header: t("statusLabel"),
       render: (row) => (
         <button
           type="button"
@@ -92,19 +95,19 @@ export function AutomationList() {
               toggleMutation.isPending && "opacity-60",
             )}
           >
-            {row.isActive ? "Active" : "Inactive"}
+            {row.isActive ? t("active") : t("inactive")}
           </Badge>
         </button>
       ),
     },
     {
       key: "lastExecutedAt",
-      header: "Last run",
+      header: t("lastRun"),
       render: (row) => (
         <span className="text-xs text-text-tertiary tabular-nums">
           {row.lastExecutedAt
             ? formatRelativeDate(row.lastExecutedAt)
-            : "Never"}
+            : t("never")}
         </span>
       ),
       className: "hidden lg:table-cell",
@@ -114,11 +117,11 @@ export function AutomationList() {
   return (
     <div className="flex flex-col">
       <Header
-        breadcrumbs={[{ label: "Automations" }]}
+        breadcrumbs={[{ label: t("title") }]}
         actions={
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus size={16} />
-            New Automation
+            {t("addAutomation")}
           </Button>
         }
       />
@@ -129,18 +132,13 @@ export function AutomationList() {
           data={automations}
           isLoading={isLoading}
           rowKey={(row) => row.id}
-          totalLabel={
-            automations.length > 0
-              ? `${automations.length} automation${automations.length === 1 ? "" : "s"}`
-              : undefined
-          }
           emptyIcon={<Zap size={40} strokeWidth={1.2} />}
-          emptyTitle="No automations yet"
-          emptyDescription="Create automation rules to automate your workflows."
+          emptyTitle={t("noAutomations")}
+          emptyDescription={t("noAutomationsDescription")}
           emptyAction={
             <Button size="sm" onClick={() => setFormOpen(true)}>
               <Plus size={16} />
-              New Automation
+              {t("addAutomation")}
             </Button>
           }
         />

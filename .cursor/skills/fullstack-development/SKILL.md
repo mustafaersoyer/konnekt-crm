@@ -100,7 +100,7 @@ Then **generate feature-specific acceptance criteria**. Use this template, but a
 
 ### UI (derived from PRD + `docs/08-ui-ux-design.md`)
 - [ ] [User can do X]
-- [ ] [List supports pagination/filter/sort for Y]
+- [ ] [List supports cursor-based pagination (Load more) + filter/sort for Y]
 - [ ] Loading, empty, error states handled
 - [ ] [Feature-specific UI, e.g., "Kanban board supports drag & drop between stages"]
 - [ ] All UI complies with `docs/08-ui-ux-design.md` (colors, typography, spacing, components, animations, dark mode, accessibility, layout, responsive)
@@ -170,7 +170,7 @@ Only if new database tables are needed. In `packages/db/src/schema/<domain>.sche
 
 `apps/web/src/features/<domain>/hooks/`
 
-- `use-<domain>s.ts` — list query (React Query + Hono RPC client)
+- `use-<domain>s.ts` — list query: use `useInfiniteQuery` with cursor-based pagination. Pass `limit` from `@relate/config` PAGINATION, `cursor` from `pageParam`. Flatten pages for components.
 - `use-<domain>.ts` — single item query
 - `use-<domain>-mutations.ts` — create/update/delete mutations with cache invalidation and toast feedback
 

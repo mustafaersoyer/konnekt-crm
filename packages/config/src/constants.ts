@@ -1,16 +1,13 @@
 export const APP_NAME = "Relate";
 
 export const PAGINATION = {
-  DEFAULT_PAGE_SIZE: 50,
+  DEFAULT_PAGE_SIZE: 15,
   MAX_PAGE_SIZE: 100,
 } as const;
 
 export const API_PREFIX = "/api/v1" as const;
 
-export const API_KEY_PREFIX = {
-  LIVE: "rel_live_",
-  TEST: "rel_test_",
-} as const;
+export const API_KEY_PREFIX = "rlt_" as const;
 
 export const RATE_LIMIT = {
   WINDOW_MS: 60_000,

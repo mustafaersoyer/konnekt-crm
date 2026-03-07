@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relate-worker
+  namespace: relate
+  labels:
+    app: relate-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: relate-worker
+  template:
+    metadata:
+      labels:
+        app: relate-worker
+    spec:
+      containers:
+        - name: worker
+          image: relate-worker:latest
+          envFrom:
+            - configMapRef:
+                name: relate-config
+            - secretRef:
+                name: relate-secrets
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "kill -0 1"
+            initialDelaySeconds: 10
+            periodSeconds: 30

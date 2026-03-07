@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Plus, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,9 +15,10 @@ import type { DealData } from "../hooks/use-deals";
 import type { StageData } from "../hooks/use-pipelines";
 
 export function KanbanBoard() {
+  const t = useTranslations("deals");
   const [formOpen, setFormOpen] = useState(false);
   const { data: pipelinesData, isLoading: pipelinesLoading } = usePipelines();
-  const { data: dealsData, isLoading: dealsLoading } = useDeals();
+  const { data: dealsData, isLoading: dealsLoading } = useDeals({}, 1);
   const createMutation = useCreateDeal();
 
   const pipeline = pipelinesData?.data?.[0];
@@ -49,7 +51,7 @@ export function KanbanBoard() {
   if (isLoading) {
     return (
       <div className="flex flex-col">
-        <Header breadcrumbs={[{ label: "Deals" }]} />
+        <Header breadcrumbs={[{ label: t("title") }]} />
         <div className="flex gap-4 overflow-x-auto p-4">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="w-72 shrink-0">
@@ -68,16 +70,16 @@ export function KanbanBoard() {
   if (!pipeline) {
     return (
       <div className="flex flex-col">
-        <Header breadcrumbs={[{ label: "Deals" }]} />
+        <Header breadcrumbs={[{ label: t("title") }]} />
         <div className="flex flex-col items-center justify-center py-20">
           <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-lg bg-muted text-text-tertiary">
             <TrendingUp size={40} strokeWidth={1.2} />
           </div>
           <h3 className="text-base font-semibold text-text-primary">
-            No pipeline yet
+            {t("noPipeline")}
           </h3>
           <p className="mt-1.5 text-sm text-text-secondary">
-            Create a pipeline to start managing deals.
+            {t("noPipelineDescription")}
           </p>
         </div>
       </div>
@@ -92,11 +94,11 @@ export function KanbanBoard() {
   return (
     <div className="flex flex-col">
       <Header
-        breadcrumbs={[{ label: "Deals" }]}
+        breadcrumbs={[{ label: t("title") }]}
         actions={
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus size={16} />
-            New Deal
+            {t("addDeal")}
           </Button>
         }
       />
@@ -140,7 +142,7 @@ export function KanbanBoard() {
                   ))}
                   {stageDeals.length === 0 && (
                     <p className="py-8 text-center text-xs text-text-tertiary">
-                      No deals
+                      {t("noDeals")}
                     </p>
                   )}
                 </div>

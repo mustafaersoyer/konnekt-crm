@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: relate-api
+  namespace: relate
+  labels:
+    app: relate-api
+spec:
+  type: ClusterIP
+  selector:
+    app: relate-api
+  ports:
+    - port: 4000
+      targetPort: 4000
+      protocol: TCP

@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export interface ActivityData {
   id: string;
@@ -33,7 +32,7 @@ export function useActivities(filters: Record<string, string | undefined> = {}) 
         if (value !== undefined && value !== "") params.set(key, value);
       }
       const url = `${API_URL}/api/v1/activities${params.toString() ? `?${params}` : ""}`;
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetchWithAuth(url);
       if (!res.ok) throw new Error("Failed to fetch activities");
       return res.json();
     },

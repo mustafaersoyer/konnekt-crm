@@ -10,6 +10,7 @@ import { workspaceContext, getWorkspaceContext } from "../../middleware/workspac
 import { createTaskRepository } from "./task.repository";
 import { createTaskService } from "./task.service";
 import { createDb } from "@relate/db";
+import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const taskResponseSchema = z.object({
   id: z.string().uuid(),
@@ -39,8 +40,12 @@ const listRoute = createRoute({
         "application/json": {
           schema: z.object({
             data: z.array(taskResponseSchema),
-            nextCursor: z.string().nullable(),
-            hasMore: z.boolean(),
+            pagination: z.object({
+              page: z.number(),
+              pageSize: z.number(),
+              total: z.number(),
+              totalPages: z.number(),
+            }),
           }),
         },
       },
@@ -208,8 +213,7 @@ export function createTaskRouter(databaseUrl: string) {
     return c.json(
       {
         data: (result.data as TaskRow[]).map(serializeTask),
-        nextCursor: result.nextCursor,
-        hasMore: result.hasMore,
+        pagination: result.pagination,
       },
       200,
     );
@@ -228,6 +232,16 @@ export function createTaskRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const task = await service.create(ctx, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "created",
+      entityType: "task",
+      entityId: task.id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeTask(task as TaskRow) }, 201);
   });
 
@@ -237,6 +251,16 @@ export function createTaskRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const task = await service.update(ctx, id, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "updated",
+      entityType: "task",
+      entityId: id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeTask(task as TaskRow) }, 200);
   });
 
@@ -244,6 +268,15 @@ export function createTaskRouter(databaseUrl: string) {
     const { id } = c.req.valid("param");
     const ctx = getWorkspaceContext(c);
     await service.delete(ctx, id);
+
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "deleted",
+      entityType: "task",
+      entityId: id,
+      ...meta,
+    });
 
     return c.json({ message: "Task deleted" }, 200);
   });

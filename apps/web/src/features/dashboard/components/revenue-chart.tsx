@@ -13,6 +13,7 @@ import {
 import { useRevenueChart } from "../hooks/use-revenue-chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
 
 const periods = [
@@ -37,6 +38,7 @@ function formatDate(dateStr: string, period: string): string {
 }
 
 export function RevenueChart() {
+  const t = useTranslations("dashboard");
   const [period, setPeriod] = useState("30d");
   const { data, isLoading } = useRevenueChart(period);
   const points = data?.data ?? [];
@@ -59,14 +61,14 @@ export function RevenueChart() {
     <div className="flex h-full flex-col rounded-lg border border-border bg-surface p-4">
       <div className="mb-1 flex items-start justify-between">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-text-tertiary">Revenue</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-text-tertiary">{t("revenue")}</div>
           {totalRevenue > 0 && (
             <div className="font-mono-num mt-0.5 text-xl font-bold tracking-tight text-text-primary">
               {formatCurrency(totalRevenue)}
             </div>
           )}
           <div className="mt-0.5 text-[10px] text-text-tertiary">
-            {period === "7d" ? "Last 7 days" : period === "30d" ? "Last 30 days" : period === "90d" ? "Last 90 days" : "Last 12 months"}
+            {period === "7d" ? t("last7Days") : period === "30d" ? t("last30Days") : period === "90d" ? t("last90Days") : t("last12Months")}
           </div>
         </div>
         <div className="flex gap-0.5 rounded-md border border-border bg-muted p-0.5">
@@ -93,8 +95,8 @@ export function RevenueChart() {
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
             <TrendingUp size={16} className="text-text-tertiary" />
           </div>
-          <p className="mt-2 text-xs font-medium text-text-secondary">No revenue data yet</p>
-          <p className="mt-0.5 text-[10px] text-text-tertiary">Close some deals to see trends.</p>
+          <p className="mt-2 text-xs font-medium text-text-secondary">{t("noRevenueData")}</p>
+          <p className="mt-0.5 text-[10px] text-text-tertiary">{t("noRevenueDataHint")}</p>
         </div>
       ) : (
         <div className="mt-3 flex-1" style={{ minHeight: 200, width: "100%" }}>
@@ -130,7 +132,7 @@ export function RevenueChart() {
               <Tooltip
                 formatter={(value: number | undefined) => [
                   `€${(value ?? 0).toLocaleString()}`,
-                  "Revenue",
+                  t("revenue"),
                 ]}
                 labelFormatter={(label) => formatDate(label, period)}
                 contentStyle={{

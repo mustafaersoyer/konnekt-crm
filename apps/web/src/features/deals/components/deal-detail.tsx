@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   TrendingUp,
@@ -48,6 +49,8 @@ function DetailRow({
 }
 
 export function DealDetail({ id }: DealDetailProps) {
+  const t = useTranslations("deals");
+  const tc = useTranslations("common");
   const router = useRouter();
   const { data, isLoading } = useDeal(id);
   const { data: pipelinesData } = usePipelines();
@@ -75,7 +78,7 @@ export function DealDetail({ id }: DealDetailProps) {
   );
 
   const handleDelete = useCallback(() => {
-    if (!confirm("Are you sure you want to delete this deal?")) return;
+    if (!confirm(t("confirmDeleteDeal"))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => router.push("/deals"),
     });
@@ -88,7 +91,7 @@ export function DealDetail({ id }: DealDetailProps) {
   }, [id, markWonMutation, router]);
 
   const handleMarkLost = useCallback(() => {
-    const reason = prompt("Reason for losing (optional):");
+    const reason = prompt(t("lostReasonPrompt"));
     markLostMutation.mutate(
       { id, reason: reason ?? undefined },
       { onSuccess: () => router.push("/deals") }
@@ -105,9 +108,9 @@ export function DealDetail({ id }: DealDetailProps) {
         <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-lg bg-muted">
           <TrendingUp size={40} strokeWidth={1.2} className="text-text-tertiary" />
         </div>
-        <h2 className="text-lg font-semibold text-text-primary">Deal not found</h2>
+        <h2 className="text-lg font-semibold text-text-primary">{t("dealNotFound")}</h2>
         <p className="mt-1 text-sm text-text-secondary">
-          This deal may have been deleted.
+          {t("dealNotFoundDescription")}
         </p>
         <Button
           variant="outline"
@@ -115,7 +118,7 @@ export function DealDetail({ id }: DealDetailProps) {
           className="mt-5"
           onClick={() => router.push("/deals")}
         >
-          Back to Deals
+          {t("backToDeals")}
         </Button>
       </div>
     );
@@ -136,14 +139,14 @@ export function DealDetail({ id }: DealDetailProps) {
     <div className="flex flex-col">
       <Header
         breadcrumbs={[
-          { label: "Deals", href: "/deals" },
+          { label: t("title"), href: "/deals" },
           { label: deal.title },
         ]}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => router.push("/deals")}>
               <ArrowLeft size={14} />
-              Back
+              {tc("back")}
             </Button>
             {isOpen && (
               <>
@@ -153,7 +156,7 @@ export function DealDetail({ id }: DealDetailProps) {
                   onClick={() => setEditOpen(true)}
                 >
                   <Pencil size={14} />
-                  Edit
+                  {tc("edit")}
                 </Button>
                 <Button
                   size="sm"
@@ -161,7 +164,7 @@ export function DealDetail({ id }: DealDetailProps) {
                   disabled={markWonMutation.isPending}
                   className="bg-success text-white hover:bg-success/90"
                 >
-                  Mark Won
+                  {t("markWon")}
                 </Button>
                 <Button
                   variant="outline"
@@ -170,7 +173,7 @@ export function DealDetail({ id }: DealDetailProps) {
                   disabled={markLostMutation.isPending}
                   className="text-error hover:bg-error/10"
                 >
-                  Mark Lost
+                  {t("markLost")}
                 </Button>
               </>
             )}
@@ -204,7 +207,7 @@ export function DealDetail({ id }: DealDetailProps) {
                 )}
                 {stage && deal.value != null && deal.value > 0 && (
                   <p className="mt-0.5 text-sm text-text-tertiary">
-                    Weighted:{" "}
+                    {t("weighted")}:{" "}
                     {new Intl.NumberFormat("en-US", {
                       style: "currency",
                       currency: deal.currency || "EUR",
@@ -237,7 +240,7 @@ export function DealDetail({ id }: DealDetailProps) {
                   : "border-b-2 border-transparent px-4 pb-3 pt-3 text-sm font-medium text-text-tertiary transition-colors duration-150 hover:text-text-secondary"
                 }
               >
-                Overview
+                {t("overview")}
               </button>
               <button
                 type="button"
@@ -247,7 +250,7 @@ export function DealDetail({ id }: DealDetailProps) {
                   : "border-b-2 border-transparent px-4 pb-3 pt-3 text-sm font-medium text-text-tertiary transition-colors duration-150 hover:text-text-secondary"
                 }
               >
-                Activities
+                {t("activities")}
               </button>
             </div>
             <div className="p-4">
@@ -259,10 +262,10 @@ export function DealDetail({ id }: DealDetailProps) {
         <aside className="w-full shrink-0 lg:w-80">
           <div className="rounded-lg border border-border bg-surface p-4">
             <h3 className="mb-4 text-[13px] font-semibold text-text-primary">
-              Details
+              {t("details")}
             </h3>
             <div className="flex flex-col gap-5">
-              <DetailRow icon={Calendar} label="Expected close">
+              <DetailRow icon={Calendar} label={t("closeDate")}>
                 <span className="text-sm text-text-secondary">
                   {deal.expectedClose
                     ? new Date(deal.expectedClose).toLocaleDateString("en-US", {
@@ -274,33 +277,33 @@ export function DealDetail({ id }: DealDetailProps) {
                 </span>
               </DetailRow>
 
-              <DetailRow icon={User} label="Contact">
+              <DetailRow icon={User} label={t("contact")}>
                 {deal.contactId ? (
                   <a
                     href={`/contacts/${deal.contactId}`}
                     className="text-sm text-primary transition-colors duration-150 hover:underline"
                   >
-                    View contact
+                    {t("viewContact")}
                   </a>
                 ) : (
                   <span className="text-sm text-text-tertiary">—</span>
                 )}
               </DetailRow>
 
-              <DetailRow icon={Building2} label="Company">
+              <DetailRow icon={Building2} label={t("company")}>
                 {deal.companyId ? (
                   <a
                     href={`/companies/${deal.companyId}`}
                     className="text-sm text-primary transition-colors duration-150 hover:underline"
                   >
-                    View company
+                    {t("viewCompany")}
                   </a>
                 ) : (
                   <span className="text-sm text-text-tertiary">—</span>
                 )}
               </DetailRow>
 
-              <DetailRow icon={Clock} label="Created">
+              <DetailRow icon={Clock} label={t("created")}>
                 <span className="tabular-nums text-sm text-text-secondary">
                   {new Date(deal.createdAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -310,7 +313,7 @@ export function DealDetail({ id }: DealDetailProps) {
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Clock} label="Last updated">
+              <DetailRow icon={Clock} label={t("lastUpdated")}>
                 <span className="tabular-nums text-sm text-text-secondary">
                   {new Date(deal.updatedAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -321,7 +324,7 @@ export function DealDetail({ id }: DealDetailProps) {
               </DetailRow>
 
               {deal.wonAt && (
-                <DetailRow icon={TrendingUp} label="Won at">
+                <DetailRow icon={TrendingUp} label={t("wonAt")}>
                   <span className="text-sm font-medium text-success">
                     {new Date(deal.wonAt).toLocaleDateString("en-US", {
                       month: "long",
@@ -333,7 +336,7 @@ export function DealDetail({ id }: DealDetailProps) {
               )}
 
               {deal.lostAt && (
-                <DetailRow icon={TrendingUp} label="Lost at">
+                <DetailRow icon={TrendingUp} label={t("lostAt")}>
                   <span className="text-sm text-text-secondary">
                     {new Date(deal.lostAt).toLocaleDateString("en-US", {
                       month: "long",

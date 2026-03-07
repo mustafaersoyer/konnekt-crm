@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { PAGINATION } from "@relate/config";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface TaskData {
   id: string;
@@ -20,22 +20,37 @@ interface TaskData {
   updatedAt: string;
 }
 
-interface TaskListResponse {
-  data: TaskData[];
-  nextCursor: string | null;
-  hasMore: boolean;
+interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
-export function useTasks(filters: Record<string, string | undefined> = {}) {
+interface TaskListResponse {
+  data: TaskData[];
+  pagination: PaginationMeta;
+}
+
+function buildParams(
+  filters: Record<string, string | undefined>,
+  page: number,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  params.set("pageSize", String(PAGINATION.DEFAULT_PAGE_SIZE));
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== "") params.set(key, value);
+  }
+  return params;
+}
+
+export function useTasks(filters: Record<string, string | undefined> = {}, page = 1) {
   return useQuery({
-    queryKey: ["tasks", filters],
+    queryKey: ["tasks", filters, page],
     queryFn: async (): Promise<TaskListResponse> => {
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(filters)) {
-        if (value !== undefined && value !== "") params.set(key, value);
-      }
-      const url = `${API_URL}/api/v1/tasks${params.toString() ? `?${params}` : ""}`;
-      const res = await fetch(url, { credentials: "include" });
+      const params = buildParams(filters, page);
+      const res = await fetchWithAuth(`${API_URL}/api/v1/tasks?${params}`);
       if (!res.ok) throw new Error("Failed to fetch tasks");
       return res.json();
     },

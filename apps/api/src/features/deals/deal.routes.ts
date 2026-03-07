@@ -14,6 +14,7 @@ import {
 import { createDealRepository } from "./deal.repository";
 import { createDealService } from "./deal.service";
 import { createDb } from "@relate/db";
+import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const dealResponseSchema = z.object({
   id: z.string().uuid(),
@@ -70,8 +71,12 @@ const listRoute = createRoute({
         "application/json": {
           schema: z.object({
             data: z.array(dealResponseSchema),
-            nextCursor: z.string().nullable(),
-            hasMore: z.boolean(),
+            pagination: z.object({
+              page: z.number(),
+              pageSize: z.number(),
+              total: z.number(),
+              totalPages: z.number(),
+            }),
           }),
         },
       },
@@ -412,8 +417,7 @@ function createDealRouter(databaseUrl: string) {
     return c.json(
       {
         data: (result.data as DealRow[]).map(serializeDeal),
-        nextCursor: result.nextCursor,
-        hasMore: result.hasMore,
+        pagination: result.pagination,
       },
       200,
     );
@@ -432,6 +436,16 @@ function createDealRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const deal = await service.create(ctx, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "created",
+      entityType: "deal",
+      entityId: deal.id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeDeal(deal as DealRow) }, 201);
   });
 
@@ -441,6 +455,16 @@ function createDealRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const deal = await service.update(ctx, id, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "updated",
+      entityType: "deal",
+      entityId: id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeDeal(deal as DealRow) }, 200);
   });
 
@@ -448,6 +472,15 @@ function createDealRouter(databaseUrl: string) {
     const { id } = c.req.valid("param");
     const ctx = getWorkspaceContext(c);
     await service.delete(ctx, id);
+
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "deleted",
+      entityType: "deal",
+      entityId: id,
+      ...meta,
+    });
 
     return c.json({ message: "Deal deleted" }, 200);
   });

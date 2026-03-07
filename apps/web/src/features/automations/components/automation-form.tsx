@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useForm, useFieldArray, type FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -50,7 +51,10 @@ const ACTION_OPTIONS = [
   { value: "assign_owner", label: "Assign owner" },
 ] as const;
 
-const STEPS = ["Basics", "Trigger", "Conditions", "Actions"] as const;
+function useSteps() {
+  const t = useTranslations("automations");
+  return [t("basics"), t("trigger"), t("conditions"), t("actions")] as const;
+}
 
 const automationFormSchema = z.object({
   name: z.string().min(1).max(200),
@@ -104,6 +108,9 @@ export function AutomationForm({
   isSubmitting,
   mode = "create",
 }: AutomationFormProps) {
+  const t = useTranslations("automations");
+  const tc = useTranslations("common");
+  const STEPS = useSteps();
   const [step, setStep] = useState(0);
 
   const {
@@ -188,12 +195,12 @@ export function AutomationForm({
       <DialogContent className="max-w-[520px] rounded-xl border border-border shadow-sm">
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "New Automation" : "Edit Automation"}
+            {mode === "create" ? t("addAutomation") : t("editAutomation")}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Create an automation rule to automate workflows."
-              : "Update the automation configuration."}
+              ? t("addAutomationDescription")
+              : t("editAutomationDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -222,7 +229,7 @@ export function AutomationForm({
           {step === 0 && (
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name">{t("name")}</Label>
                 <Input
                   id="name"
                   placeholder="e.g. Welcome email for new contacts"
@@ -235,7 +242,7 @@ export function AutomationForm({
                 )}
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="description">Description (optional)</Label>
+                <Label htmlFor="description">{t("descriptionOptional")}</Label>
                 <textarea
                   id="description"
                   rows={2}
@@ -251,7 +258,7 @@ export function AutomationForm({
 
           {step === 1 && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="trigger">When</Label>
+              <Label htmlFor="trigger">{t("when")}</Label>
               <select
                 id="trigger"
                 className={cn(
@@ -271,7 +278,7 @@ export function AutomationForm({
           {step === 2 && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <Label>Conditions (optional)</Label>
+                <Label>{t("conditionsOptional")}</Label>
                 <Button
                   type="button"
                   variant="outline"
@@ -281,12 +288,12 @@ export function AutomationForm({
                   }
                 >
                   <Plus size={14} />
-                  Add condition
+                  {t("addCondition")}
                 </Button>
               </div>
               {conditionFields.length === 0 ? (
                 <p className="text-sm text-text-tertiary">
-                  No conditions — automation runs on every trigger.
+                  {t("noConditions")}
                 </p>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -335,7 +342,7 @@ export function AutomationForm({
           {step === 3 && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <Label>Then (actions)</Label>
+                <Label>{t("thenActions")}</Label>
                 <Button
                   type="button"
                   variant="outline"
@@ -345,7 +352,7 @@ export function AutomationForm({
                   }
                 >
                   <Plus size={14} />
-                  Add action
+                  {t("addAction")}
                 </Button>
               </div>
               <div className="flex flex-col gap-2">
@@ -398,14 +405,14 @@ export function AutomationForm({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <div className="flex gap-2">
               {step > 0 && (
                 <Button type="button" variant="outline" onClick={handleBack}>
                   <ChevronLeft size={14} />
-                  Back
+                  {tc("back")}
                 </Button>
               )}
               {step < STEPS.length - 1 ? (
@@ -414,16 +421,16 @@ export function AutomationForm({
                   onClick={handleNext}
                   disabled={!canProceed}
                 >
-                  Next
+                  {tc("next")}
                   <ChevronRight size={14} />
                 </Button>
               ) : (
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting
-                    ? "Saving..."
+                    ? tc("saving")
                     : mode === "create"
-                      ? "Create Automation"
-                      : "Save Changes"}
+                      ? tc("create")
+                      : tc("saveChanges")}
                 </Button>
               )}
             </div>

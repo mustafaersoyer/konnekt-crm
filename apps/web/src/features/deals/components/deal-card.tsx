@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Clock } from "lucide-react";
 import type { DealData } from "../hooks/use-deals";
 
@@ -15,6 +16,7 @@ function daysInStage(updatedAt: string): number {
 }
 
 export function DealCard({ deal }: DealCardProps) {
+  const t = useTranslations("deals");
   const router = useRouter();
   const days = daysInStage(deal.updatedAt);
 
@@ -43,7 +45,7 @@ export function DealCard({ deal }: DealCardProps) {
       )}
       <p className="mt-1 flex items-center gap-1 text-[11px] text-text-tertiary">
         <Clock size={10} />
-        {days === 0 ? "Today" : days === 1 ? "1 day" : `${days} days`} in stage
+        {t("daysInStage", { count: days })}
       </p>
     </button>
   );

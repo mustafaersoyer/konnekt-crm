@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Mail, FileText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEmailTemplates } from "../hooks/use-email-templates";
 
 export function EmailSettings() {
+  const t = useTranslations("settings");
   const { data, isLoading } = useEmailTemplates();
 
   const templates = data?.data ?? [];
@@ -14,10 +16,10 @@ export function EmailSettings() {
       <div className="rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
           <Mail size={16} className="text-text-tertiary" />
-          <h3 className="text-sm font-semibold text-text-primary">SMTP Configuration</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t("smtpConfiguration")}</h3>
         </div>
         <p className="mt-1 text-xs text-text-tertiary">
-          Outgoing email server settings (read-only for now).
+          {t("smtpDescription")}
         </p>
         <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-surface-elevated/30 p-4">
           <Row label="Host" value="smtp.example.com" />
@@ -31,10 +33,10 @@ export function EmailSettings() {
       <div className="rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
           <FileText size={16} className="text-text-tertiary" />
-          <h3 className="text-sm font-semibold text-text-primary">Email Templates</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t("emailTemplates")}</h3>
         </div>
         <p className="mt-1 text-xs text-text-tertiary">
-          Reusable templates for outgoing emails.
+          {t("emailTemplatesDescription")}
         </p>
         {isLoading ? (
           <div className="mt-4 space-y-2">
@@ -43,7 +45,7 @@ export function EmailSettings() {
             ))}
           </div>
         ) : templates.length === 0 ? (
-          <p className="mt-4 text-[13px] text-text-tertiary">No templates yet.</p>
+          <p className="mt-4 text-[13px] text-text-tertiary">{t("noTemplates")}</p>
         ) : (
           <div className="mt-4 flex flex-col gap-2">
             {templates.map((t) => (

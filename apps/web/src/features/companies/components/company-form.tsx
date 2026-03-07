@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm, type FieldValues } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createCompanySchema } from "@relate/validators";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,8 @@ export function CompanyForm({
   isSubmitting,
   mode = "create",
 }: CompanyFormProps) {
+  const t = useTranslations("companies");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -72,18 +75,18 @@ export function CompanyForm({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "New Company" : "Edit Company"}
+            {mode === "create" ? t("addCompany") : t("editCompany")}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Add a new company to your workspace."
-              : "Update the company information."}
+              ? t("addDescription")
+              : t("editDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{t("name")}</Label>
             <Input
               id="name"
               placeholder="Acme Inc."
@@ -97,7 +100,7 @@ export function CompanyForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="domain">Domain</Label>
+            <Label htmlFor="domain">{t("domain")}</Label>
             <Input
               id="domain"
               placeholder="acme.com"
@@ -106,7 +109,7 @@ export function CompanyForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="industry">Industry</Label>
+            <Label htmlFor="industry">{t("industry")}</Label>
             <Input
               id="industry"
               placeholder="Technology"
@@ -115,13 +118,13 @@ export function CompanyForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="size">Size</Label>
+            <Label htmlFor="size">{t("size")}</Label>
             <select
               id="size"
               {...register("size")}
               className="flex h-9 w-full rounded-lg border border-border bg-surface px-3 py-1 text-sm text-text-primary shadow-xs transition-all duration-150 focus-visible:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="">Select size</option>
+              <option value="">{t("selectSize")}</option>
               {SIZE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -131,7 +134,7 @@ export function CompanyForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="address">Address</Label>
+            <Label htmlFor="address">{t("address")}</Label>
             <Input
               id="address"
               placeholder="123 Main St, City"
@@ -140,7 +143,7 @@ export function CompanyForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">{t("phone")}</Label>
             <Input
               id="phone"
               placeholder="+49 170 1234567"
@@ -151,15 +154,15 @@ export function CompanyForm({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Saving..."
+                ? tc("saving")
                 : mode === "create"
-                  ? "Create Company"
-                  : "Save Changes"}
+                  ? t("createCompany")
+                  : tc("saveChanges")}
             </Button>
           </DialogFooter>
         </form>

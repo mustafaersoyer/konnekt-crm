@@ -2,12 +2,14 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Building2, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Header } from "@/components/layout/header";
-import { DataTable, type Column } from "@/components/shared/data-table";
+import { VirtualDataTable } from "@/components/shared/virtual-data-table";
+import type { Column } from "@/components/shared/data-table";
 import { useCompanies } from "../hooks/use-companies";
 import { useCreateCompany } from "../hooks/use-company-mutations";
 import { CompanyForm } from "./company-form";
@@ -16,15 +18,18 @@ import type { CompanyData } from "../hooks/use-companies";
 
 export function CompanyList() {
   const router = useRouter();
+  const t = useTranslations("companies");
+  const tc = useTranslations("common");
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
 
-  const { data, isLoading } = useCompanies(
-    search ? { q: search } : {},
-  );
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading } = useCompanies(search ? { q: search } : {}, page);
   const createMutation = useCreateCompany();
 
   const companies = data?.data ?? [];
+  const pagination = data?.pagination;
 
   const handleCreate = useCallback(
     (formData: Record<string, unknown>) => {
@@ -38,7 +43,7 @@ export function CompanyList() {
   const columns: Column<CompanyData>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("name"),
       render: (row) => (
         <div className="flex items-center gap-3">
           <CompanyAvatar name={row.name} logoUrl={row.logoUrl} />
@@ -55,7 +60,7 @@ export function CompanyList() {
     },
     {
       key: "industry",
-      header: "Industry",
+      header: t("industry"),
       render: (row) => (
         <span className="text-text-secondary">{row.industry ?? "—"}</span>
       ),
@@ -63,7 +68,7 @@ export function CompanyList() {
     },
     {
       key: "size",
-      header: "Size",
+      header: t("size"),
       render: (row) => (
         <span className="text-text-secondary">{row.size ?? "—"}</span>
       ),
@@ -71,7 +76,7 @@ export function CompanyList() {
     },
     {
       key: "phone",
-      header: "Phone",
+      header: t("phone"),
       render: (row) => (
         <span className="text-text-secondary tabular-nums">{row.phone ?? "—"}</span>
       ),
@@ -79,7 +84,7 @@ export function CompanyList() {
     },
     {
       key: "createdAt",
-      header: "Created",
+      header: t("created"),
       render: (row) => (
         <span className="text-xs text-text-tertiary tabular-nums">
           {formatRelativeDate(row.createdAt)}
@@ -92,11 +97,11 @@ export function CompanyList() {
   return (
     <div className="flex flex-col">
       <Header
-        breadcrumbs={[{ label: "Companies" }]}
+        breadcrumbs={[{ label: t("title") }]}
         actions={
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus size={16} />
-            New Company
+            {t("addCompany")}
           </Button>
         }
       />
@@ -109,28 +114,32 @@ export function CompanyList() {
               className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary"
             />
             <Input
-              placeholder="Search companies..."
+              placeholder={t("searchPlaceholder")}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               className="pl-9"
             />
           </div>
         </div>
 
-        <DataTable
+        <VirtualDataTable
           columns={columns}
           data={companies}
           isLoading={isLoading}
           onRowClick={(row) => router.push(`/companies/${row.id}`)}
           rowKey={(row) => row.id}
-          totalLabel={companies.length > 0 ? `${companies.length} compan${companies.length === 1 ? "y" : "ies"}` : undefined}
+          page={pagination?.page ?? 1}
+          totalPages={pagination?.totalPages ?? 1}
+          total={pagination?.total ?? 0}
+          pageSize={pagination?.pageSize ?? 15}
+          onPageChange={setPage}
           emptyIcon={<Building2 size={40} strokeWidth={1.2} />}
-          emptyTitle="No companies yet"
-          emptyDescription="Get started by creating your first company."
+          emptyTitle={t("noCompanies")}
+          emptyDescription={t("getStarted")}
           emptyAction={
             <Button size="sm" onClick={() => setFormOpen(true)}>
               <Plus size={16} />
-              New Company
+              {t("addCompany")}
             </Button>
           }
         />

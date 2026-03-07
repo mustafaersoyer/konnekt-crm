@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: relate-config
+  namespace: relate
+data:
+  NODE_ENV: "production"
+  PORT: "4000"
+  WEB_URL: "https://relate.example.com"
+  API_URL: "https://relate.example.com/api"
+  LOG_LEVEL: "info"
+  MINIO_BUCKET: "relate-uploads"

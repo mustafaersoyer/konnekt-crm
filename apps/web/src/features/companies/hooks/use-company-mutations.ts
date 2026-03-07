@@ -3,18 +3,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { CreateCompanyInput, UpdateCompanyInput } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useCreateCompany() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CreateCompanyInput) => {
-      const res = await fetch(`${API_URL}/api/v1/companies`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/companies`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -40,10 +38,9 @@ export function useUpdateCompany() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: UpdateCompanyInput }) => {
-      const res = await fetch(`${API_URL}/api/v1/companies/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/companies/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -70,9 +67,8 @@ export function useDeleteCompany() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`${API_URL}/api/v1/companies/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/companies/${id}`, {
         method: "DELETE",
-        credentials: "include",
       });
 
       if (!res.ok) {

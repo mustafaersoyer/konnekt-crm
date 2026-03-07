@@ -1,4 +1,4 @@
-import { and, eq, isNull, ilike, or, desc, asc, gt, lt, sql } from "drizzle-orm";
+import { and, eq, isNull, ilike, or, desc, asc, sql } from "drizzle-orm";
 import type { Database } from "@relate/db";
 import { companies } from "@relate/db";
 import type { CompanyListQuery, CreateCompanyInput, UpdateCompanyInput } from "@relate/validators";
@@ -6,8 +6,8 @@ import type { CompanyListQuery, CreateCompanyInput, UpdateCompanyInput } from "@
 export function createCompanyRepository(db: Database) {
   return {
     async findAll(workspaceId: string, query: CompanyListQuery) {
-      const { cursor, limit, q, ownerId, industry, sortBy, sortOrder } = query;
-      const fetchLimit = limit + 1;
+      const { page, pageSize, q, ownerId, industry, sortBy, sortOrder } = query;
+      const offset = (page - 1) * pageSize;
 
       const conditions = [
         eq(companies.workspaceId, workspaceId),
@@ -26,11 +26,7 @@ export function createCompanyRepository(db: Database) {
       if (ownerId) conditions.push(eq(companies.ownerId, ownerId));
       if (industry) conditions.push(eq(companies.industry, industry));
 
-      if (cursor) {
-        const direction = sortOrder === "asc" ? gt : lt;
-        conditions.push(direction(companies.id, cursor));
-      }
-
+      const whereClause = and(...conditions);
       const orderFn = sortOrder === "asc" ? asc : desc;
       const sortColumn = {
         name: companies.name,
@@ -39,18 +35,18 @@ export function createCompanyRepository(db: Database) {
         updatedAt: companies.updatedAt,
       }[sortBy] ?? companies.createdAt;
 
-      const rows = await db
-        .select()
-        .from(companies)
-        .where(and(...conditions))
-        .orderBy(orderFn(sortColumn), desc(companies.id))
-        .limit(fetchLimit);
+      const [countResult, rows] = await Promise.all([
+        db.select({ count: sql<number>`count(*)::int` }).from(companies).where(whereClause),
+        db.select().from(companies).where(whereClause)
+          .orderBy(orderFn(sortColumn), desc(companies.id))
+          .limit(pageSize).offset(offset),
+      ]);
 
-      const hasMore = rows.length > limit;
-      const data = hasMore ? rows.slice(0, limit) : rows;
-      const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]!.id : null;
-
-      return { data, nextCursor, hasMore };
+      const total = countResult[0]?.count ?? 0;
+      return {
+        data: rows,
+        pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      };
     },
 
     async findById(workspaceId: string, id: string) {

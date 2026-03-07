@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface FunnelStage {
   stageId: string;
@@ -17,9 +16,7 @@ export function usePipelineFunnel() {
   return useQuery({
     queryKey: ["analytics", "pipeline-funnel"],
     queryFn: async (): Promise<{ data: FunnelStage[] }> => {
-      const res = await fetch(`${API_URL}/api/v1/analytics/pipeline-funnel`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/analytics/pipeline-funnel`);
       if (!res.ok) throw new Error("Failed to fetch pipeline funnel");
       return res.json();
     },

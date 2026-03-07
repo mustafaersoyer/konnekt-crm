@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm, type FieldValues } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTicketSchema } from "@relate/validators";
 import { Button } from "@/components/ui/button";
@@ -17,12 +18,15 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-const PRIORITY_OPTIONS = [
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-  { value: "urgent", label: "Urgent" },
-] as const;
+function usePriorityOptions() {
+  const t = useTranslations("tickets");
+  return [
+    { value: "low", label: t("low") },
+    { value: "medium", label: t("medium") },
+    { value: "high", label: t("high") },
+    { value: "urgent", label: t("urgent") },
+  ] as const;
+}
 
 interface TicketFormProps {
   open: boolean;
@@ -41,6 +45,9 @@ export function TicketForm({
   isSubmitting,
   mode = "create",
 }: TicketFormProps) {
+  const t = useTranslations("tickets");
+  const tc = useTranslations("common");
+  const PRIORITY_OPTIONS = usePriorityOptions();
   const {
     register,
     handleSubmit,
@@ -71,18 +78,18 @@ export function TicketForm({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "New Ticket" : "Edit Ticket"}
+            {mode === "create" ? t("addTicket") : t("editTicket")}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Add a new support ticket to your workspace."
-              : "Update the ticket details."}
+              ? t("addTicketDescription")
+              : t("editTicketDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="subject">Subject</Label>
+            <Label htmlFor="subject">{t("subject")}</Label>
             <Input
               id="subject"
               placeholder="Ticket subject"
@@ -96,7 +103,7 @@ export function TicketForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("description")}</Label>
             <textarea
               id="description"
               rows={3}
@@ -109,7 +116,7 @@ export function TicketForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="priority">Priority</Label>
+            <Label htmlFor="priority">{t("priority")}</Label>
             <select
               id="priority"
               className={cn(
@@ -128,15 +135,15 @@ export function TicketForm({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Saving..."
+                ? tc("saving")
                 : mode === "create"
-                  ? "Create Ticket"
-                  : "Save Changes"}
+                  ? tc("create")
+                  : tc("saveChanges")}
             </Button>
           </DialogFooter>
         </form>

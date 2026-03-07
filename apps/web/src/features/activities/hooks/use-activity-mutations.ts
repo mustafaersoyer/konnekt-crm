@@ -3,18 +3,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { CreateActivityInput } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useCreateActivity() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CreateActivityInput) => {
-      const res = await fetch(`${API_URL}/api/v1/activities`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/activities`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -41,9 +39,8 @@ export function useDeleteActivity() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`${API_URL}/api/v1/activities/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/activities/${id}`, {
         method: "DELETE",
-        credentials: "include",
       });
 
       if (!res.ok) {

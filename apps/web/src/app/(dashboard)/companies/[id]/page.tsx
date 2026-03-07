@@ -1,10 +1,13 @@
+"use client";
+
+import { use } from "react";
 import { CompanyDetail } from "@/features/companies/components/company-detail";
 
-export default async function CompanyDetailPage({
+export default function CompanyDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const { id } = use(params);
   return <CompanyDetail id={id} />;
 }

@@ -1,28 +1,44 @@
 "use client";
 
-import { Building2, Globe, BadgeDollarSign } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Building2, Globe, BadgeDollarSign, Palette } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface SettingRow {
   icon: React.ComponentType<{ size?: number; className?: string }>;
   label: string;
-  value: string;
+  value: React.ReactNode;
 }
 
-const settings: SettingRow[] = [
-  { icon: Building2, label: "Workspace Name", value: "My Workspace" },
-  { icon: Globe, label: "Timezone", value: "UTC" },
-  { icon: BadgeDollarSign, label: "Default Currency", value: "EUR" },
-];
-
 export function GeneralSettings() {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-6">
-      <h3 className="text-sm font-semibold text-text-primary">Workspace Settings</h3>
-      <p className="mt-1 text-xs text-text-tertiary">
-        Manage your workspace preferences.
-      </p>
+  const t = useTranslations("settings");
 
-      <div className="mt-6 flex flex-col divide-y divide-border">
+  const settings: SettingRow[] = [
+    { icon: Building2, label: t("workspaceName"), value: "My Workspace" },
+    { icon: Globe, label: t("timezone"), value: "UTC" },
+    { icon: BadgeDollarSign, label: t("currency"), value: "EUR" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="rounded-xl border border-border bg-surface p-6">
+        <h3 className="text-sm font-semibold text-text-primary">{t("appearance")}</h3>
+        <p className="mt-1 text-xs text-text-tertiary">
+          {t("appearanceDescription")}
+        </p>
+        <div className="mt-4 flex items-center gap-3">
+          <Palette size={16} className="text-text-tertiary" />
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-surface p-6">
+        <h3 className="text-sm font-semibold text-text-primary">{t("workspaceSettings")}</h3>
+        <p className="mt-1 text-xs text-text-tertiary">
+          {t("workspaceSettingsDescription")}
+        </p>
+
+        <div className="mt-6 flex flex-col divide-y divide-border">
         {settings.map((setting) => {
           const Icon = setting.icon;
           return (
@@ -35,6 +51,7 @@ export function GeneralSettings() {
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paginationSchema, sortOrderSchema } from "./common";
+import { cursorPaginationSchema, sortOrderSchema } from "./common";
 
 export const createActivitySchema = z.object({
   type: z.enum(["note", "call", "email", "meeting", "task", "system"]),
@@ -12,7 +12,7 @@ export const createActivitySchema = z.object({
   ticketId: z.string().uuid().optional(),
 });
 
-export const activityListQuerySchema = paginationSchema.extend({
+export const activityListQuerySchema = cursorPaginationSchema.extend({
   contactId: z.string().uuid().optional(),
   companyId: z.string().uuid().optional(),
   dealId: z.string().uuid().optional(),

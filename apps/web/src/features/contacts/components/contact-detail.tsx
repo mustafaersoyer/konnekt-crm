@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Mail,
   Phone,
@@ -29,6 +30,8 @@ interface ContactDetailProps {
 
 export function ContactDetail({ id }: ContactDetailProps) {
   const router = useRouter();
+  const t = useTranslations("contacts");
+  const tc = useTranslations("common");
   const { data, isLoading } = useContact(id);
   const updateMutation = useUpdateContact();
   const deleteMutation = useDeleteContact();
@@ -48,7 +51,7 @@ export function ContactDetail({ id }: ContactDetailProps) {
   );
 
   const handleDelete = useCallback(() => {
-    if (!confirm("Are you sure you want to delete this contact?")) return;
+    if (!confirm(t("confirmDelete"))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => router.push("/contacts"),
     });
@@ -65,10 +68,10 @@ export function ContactDetail({ id }: ContactDetailProps) {
           <User size={40} strokeWidth={1.2} className="text-text-tertiary" />
         </div>
         <h2 className="text-lg font-semibold text-text-primary">
-          Contact not found
+          {t("notFound")}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          This contact may have been deleted.
+          {t("mayBeDeleted")}
         </p>
         <Button
           variant="outline"
@@ -76,7 +79,7 @@ export function ContactDetail({ id }: ContactDetailProps) {
           className="mt-5"
           onClick={() => router.push("/contacts")}
         >
-          Back to Contacts
+          {t("backToContacts")}
         </Button>
       </div>
     );
@@ -88,14 +91,14 @@ export function ContactDetail({ id }: ContactDetailProps) {
     <div className="flex flex-col">
       <Header
         breadcrumbs={[
-          { label: "Contacts", href: "/contacts" },
+          { label: t("title"), href: "/contacts" },
           { label: fullName },
         ]}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               <Pencil size={14} />
-              Edit
+              {tc("edit")}
             </Button>
             <Button
               variant="ghost"
@@ -155,17 +158,17 @@ export function ContactDetail({ id }: ContactDetailProps) {
           {/* Activity tabs */}
           <div className="rounded-lg border border-border bg-surface">
             <div className="flex gap-1 border-b border-border px-4 pt-1">
-              <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>Overview</TabButton>
-              <TabButton active={activeTab === "activities"} onClick={() => setActiveTab("activities")}>Activities</TabButton>
-              <TabButton active={activeTab === "deals"} onClick={() => setActiveTab("deals")}>Deals</TabButton>
+              <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>{t("overview")}</TabButton>
+              <TabButton active={activeTab === "activities"} onClick={() => setActiveTab("activities")}>{t("activities")}</TabButton>
+              <TabButton active={activeTab === "deals"} onClick={() => setActiveTab("deals")}>{t("deals")}</TabButton>
             </div>
             <div className="p-4">
               {activeTab === "overview" && (
                 <div className="space-y-4">
                   <div className="text-sm text-text-secondary">
                     <p>Contact created on {new Date(contact.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</p>
-                    {contact.email && <p className="mt-1">Email: {contact.email}</p>}
-                    {contact.phone && <p className="mt-1">Phone: {contact.phone}</p>}
+                    {contact.email && <p className="mt-1">{t("email")}: {contact.email}</p>}
+                    {contact.phone && <p className="mt-1">{t("phone")}: {contact.phone}</p>}
                   </div>
                   <ActivityTimeline contactId={contact.id} />
                 </div>
@@ -174,7 +177,7 @@ export function ContactDetail({ id }: ContactDetailProps) {
                 <ActivityTimeline contactId={contact.id} />
               )}
               {activeTab === "deals" && (
-                <p className="py-8 text-center text-sm text-text-tertiary">No deals linked to this contact yet.</p>
+                <p className="py-8 text-center text-sm text-text-tertiary">{t("noDealsLinked")}</p>
               )}
             </div>
           </div>
@@ -184,10 +187,10 @@ export function ContactDetail({ id }: ContactDetailProps) {
         <aside className="w-full shrink-0 lg:w-80">
           <div className="rounded-lg border border-border bg-surface p-4">
             <h3 className="mb-4 text-[13px] font-semibold text-text-primary">
-              Details
+              {t("details")}
             </h3>
             <div className="flex flex-col gap-5">
-              <DetailRow icon={Tag} label="Tags">
+              <DetailRow icon={Tag} label={t("tags")}>
                 {(contact.tags ?? []).length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {(contact.tags ?? []).map((tag) => (
@@ -197,17 +200,17 @@ export function ContactDetail({ id }: ContactDetailProps) {
                     ))}
                   </div>
                 ) : (
-                  <span className="text-sm text-text-tertiary">No tags</span>
+                  <span className="text-sm text-text-tertiary">{t("noTags")}</span>
                 )}
               </DetailRow>
 
-              <DetailRow icon={Globe} label="Source">
+              <DetailRow icon={Globe} label={t("source")}>
                 <span className="text-sm text-text-secondary">
                   {contact.source ?? "—"}
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Calendar} label="Created">
+              <DetailRow icon={Calendar} label={t("created")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {new Date(contact.createdAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -217,7 +220,7 @@ export function ContactDetail({ id }: ContactDetailProps) {
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Clock} label="Last updated">
+              <DetailRow icon={Clock} label={t("lastUpdated")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {new Date(contact.updatedAt).toLocaleDateString("en-US", {
                     month: "long",

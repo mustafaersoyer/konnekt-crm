@@ -1,5 +1,6 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { createCompanySchema, updateCompanySchema, companyListQuerySchema, idParamSchema } from "@relate/validators";
+import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createCompanyRepository } from "./company.repository";
@@ -30,7 +31,7 @@ const listRoute = createRoute({
   request: { query: companyListQuerySchema },
   responses: {
     200: {
-      content: { "application/json": { schema: z.object({ data: z.array(companyResponseSchema), nextCursor: z.string().nullable(), hasMore: z.boolean() }) } },
+      content: { "application/json": { schema: z.object({ data: z.array(companyResponseSchema), pagination: z.object({ page: z.number(), pageSize: z.number(), total: z.number(), totalPages: z.number() }) }) } },
       description: "Paginated list of companies",
     },
   },
@@ -140,7 +141,7 @@ function createCompanyRouter(databaseUrl: string) {
     const query = c.req.valid("query");
     const ctx = getWorkspaceContext(c);
     const result = await service.list(ctx, query);
-    return c.json({ data: (result.data as CompanyRow[]).map(serializeCompany), nextCursor: result.nextCursor, hasMore: result.hasMore }, 200);
+    return c.json({ data: (result.data as CompanyRow[]).map(serializeCompany), pagination: result.pagination }, 200);
   });
 
   router.openapi(getRoute, async (c) => {
@@ -154,6 +155,15 @@ function createCompanyRouter(databaseUrl: string) {
     const body = c.req.valid("json");
     const ctx = getWorkspaceContext(c);
     const company = await service.create(ctx, body);
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "created",
+      entityType: "company",
+      entityId: company.id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
     return c.json({ data: serializeCompany(company as CompanyRow) }, 201);
   });
 
@@ -162,6 +172,15 @@ function createCompanyRouter(databaseUrl: string) {
     const body = c.req.valid("json");
     const ctx = getWorkspaceContext(c);
     const company = await service.update(ctx, id, body);
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "updated",
+      entityType: "company",
+      entityId: id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
     return c.json({ data: serializeCompany(company as CompanyRow) }, 200);
   });
 
@@ -169,6 +188,14 @@ function createCompanyRouter(databaseUrl: string) {
     const { id } = c.req.valid("param");
     const ctx = getWorkspaceContext(c);
     await service.delete(ctx, id);
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "deleted",
+      entityType: "company",
+      entityId: id,
+      ...meta,
+    });
     return c.json({ message: "Company deleted" }, 200);
   });
 

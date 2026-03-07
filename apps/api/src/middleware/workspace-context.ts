@@ -1,6 +1,8 @@
 import type { Context, MiddlewareHandler } from "hono";
-import { UnauthorizedError } from "../lib/errors";
+import { and, eq } from "drizzle-orm";
+import { ForbiddenError, UnauthorizedError } from "../lib/errors";
 import type { WorkspaceContext } from "@relate/types";
+import { createDb, workspaceMembers } from "@relate/db";
 
 declare module "hono" {
   interface ContextVariableMap {
@@ -9,6 +11,14 @@ declare module "hono" {
 }
 
 const DEV_WORKSPACE_ID = "00000000-0000-0000-0000-000000000010";
+
+let cachedDb: ReturnType<typeof createDb> | null = null;
+function getDb() {
+  if (!cachedDb) {
+    cachedDb = createDb(process.env.DATABASE_URL ?? "");
+  }
+  return cachedDb;
+}
 
 export const workspaceContext: MiddlewareHandler = async (c, next) => {
   const user = c.get("user");
@@ -26,11 +36,46 @@ export const workspaceContext: MiddlewareHandler = async (c, next) => {
     throw new UnauthorizedError("Missing x-workspace-id header");
   }
 
-  // TODO: Verify user belongs to workspace and fetch role from workspace_members
+  if (user.id === "api-key-user") {
+    const ctx: WorkspaceContext = {
+      workspaceId,
+      userId: user.id,
+      role: "admin",
+    };
+    c.set("workspace", ctx);
+    return next();
+  }
+
+  if (process.env.NODE_ENV === "development") {
+    const ctx: WorkspaceContext = {
+      workspaceId,
+      userId: user.id,
+      role: "owner",
+    };
+    c.set("workspace", ctx);
+    return next();
+  }
+
+  const db = getDb();
+  const [membership] = await db
+    .select({ role: workspaceMembers.role })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, user.id),
+      ),
+    )
+    .limit(1);
+
+  if (!membership) {
+    throw new ForbiddenError("You are not a member of this workspace");
+  }
+
   const ctx: WorkspaceContext = {
     workspaceId,
     userId: user.id,
-    role: "member",
+    role: membership.role,
   };
 
   c.set("workspace", ctx);

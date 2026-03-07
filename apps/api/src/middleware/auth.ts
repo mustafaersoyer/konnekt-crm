@@ -1,8 +1,14 @@
 import type { MiddlewareHandler } from "hono";
-import { UnauthorizedError } from "../lib/errors";
+import { getCookie } from "hono/cookie";
+import { ForbiddenError, UnauthorizedError } from "../lib/errors";
 import type { UserRole } from "@relate/types";
+import { API_KEY_PREFIX } from "@relate/config";
 import { createDb } from "@relate/db";
 import { createAuthRepository } from "../features/auth/auth.repository";
+import { createApiKeyRepository } from "../features/api-keys/api-key.repository";
+import { createApiKeyService } from "../features/api-keys/api-key.service";
+
+export const AUTH_COOKIE_NAME = "relate_session";
 
 export interface AuthUser {
   id: string;
@@ -14,6 +20,7 @@ declare module "hono" {
   interface ContextVariableMap {
     user: AuthUser;
     requestId: string;
+    sessionToken: string;
   }
 }
 
@@ -24,6 +31,7 @@ const DEV_USER: AuthUser = {
 };
 
 let authRepo: ReturnType<typeof createAuthRepository> | null = null;
+let apiKeyService: ReturnType<typeof createApiKeyService> | null = null;
 
 function getAuthRepo() {
   if (!authRepo) {
@@ -33,6 +41,15 @@ function getAuthRepo() {
   return authRepo;
 }
 
+function getApiKeyService() {
+  if (!apiKeyService) {
+    const db = createDb(process.env.DATABASE_URL ?? "");
+    const apiKeyRepo = createApiKeyRepository(db);
+    apiKeyService = createApiKeyService(apiKeyRepo);
+  }
+  return apiKeyService;
+}
+
 export const requireAuth: MiddlewareHandler = async (c, next) => {
   if (process.env.NODE_ENV === "development") {
     c.set("user", DEV_USER);
@@ -40,19 +57,29 @@ export const requireAuth: MiddlewareHandler = async (c, next) => {
   }
 
   const apiKey = c.req.header("x-api-key");
-  if (apiKey?.startsWith("rlt_")) {
-    c.set("user", { id: "api-key", email: "api@relate.dev", name: "API Key" });
+  if (apiKey?.startsWith(API_KEY_PREFIX)) {
+    const validation = await getApiKeyService().validateKey(apiKey);
+    if (!validation) {
+      throw new UnauthorizedError("Invalid API key");
+    }
+    c.set("user", {
+      id: "api-key-user",
+      email: "api@relate.dev",
+      name: "API Key",
+    });
+    if (!c.req.header("x-workspace-id")) {
+      c.req.raw.headers.set("x-workspace-id", validation.workspaceId);
+    }
     return next();
   }
 
   const authHeader = c.req.header("authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
-    throw new UnauthorizedError("Missing or invalid authorization header");
-  }
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : getCookie(c, AUTH_COOKIE_NAME);
 
-  const token = authHeader.slice(7);
   if (!token) {
-    throw new UnauthorizedError("Missing token");
+    throw new UnauthorizedError("Missing or invalid authorization");
   }
 
   const session = await getAuthRepo().findSessionByToken(token);
@@ -66,6 +93,7 @@ export const requireAuth: MiddlewareHandler = async (c, next) => {
   }
 
   c.set("user", { id: user.id, email: user.email, name: user.name });
+  c.set("sessionToken", token);
   return next();
 };
 
@@ -76,7 +104,17 @@ export function requireRole(...roles: UserRole[]): MiddlewareHandler {
       throw new UnauthorizedError();
     }
 
-    // TODO: Look up user's role in the workspace and check against allowed roles
+    const workspace = c.get("workspace");
+    if (!workspace) {
+      throw new UnauthorizedError("Workspace context required for role check");
+    }
+
+    if (!roles.includes(workspace.role)) {
+      throw new ForbiddenError(
+        `This action requires one of the following roles: ${roles.join(", ")}`,
+      );
+    }
+
     await next();
   };
 }

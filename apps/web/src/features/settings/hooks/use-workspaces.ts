@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export interface WorkspaceData {
   id: string;
@@ -29,9 +28,7 @@ export function useWorkspaces() {
   return useQuery({
     queryKey: ["workspaces"],
     queryFn: async (): Promise<{ data: WorkspaceData[] }> => {
-      const res = await fetch(`${API_URL}/api/v1/workspaces`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/workspaces`);
       if (!res.ok) throw new Error("Failed to fetch workspaces");
       return res.json();
     },
@@ -43,9 +40,8 @@ export function useWorkspaceMembers(workspaceId: string | undefined) {
     queryKey: ["workspace-members", workspaceId],
     queryFn: async (): Promise<{ data: WorkspaceMemberData[] }> => {
       if (!workspaceId) throw new Error("No workspace");
-      const res = await fetch(
+      const res = await fetchWithAuth(
         `${API_URL}/api/v1/workspaces/${workspaceId}/members`,
-        { credentials: "include" },
       );
       if (!res.ok) throw new Error("Failed to fetch members");
       return res.json();

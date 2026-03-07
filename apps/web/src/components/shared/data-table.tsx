@@ -4,6 +4,7 @@ import { useState, useCallback, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Pagination } from "@/components/shared/pagination";
 
 export interface Column<T> {
   key: string;
@@ -23,11 +24,17 @@ interface DataTableProps<T> {
   emptyAction?: ReactNode;
   onRowClick?: (row: T) => void;
   rowKey: (row: T) => string;
-  totalLabel?: string;
   selectable?: boolean;
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
   bulkActionBar?: ReactNode;
+  page?: number;
+  totalPages?: number;
+  total?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  sortKey?: string;
+  sortDirection?: "ascending" | "descending";
 }
 
 export function DataTable<T>({
@@ -40,11 +47,17 @@ export function DataTable<T>({
   emptyAction,
   onRowClick,
   rowKey,
-  totalLabel,
   selectable = false,
   selectedIds = [],
   onSelectionChange,
   bulkActionBar,
+  page = 1,
+  totalPages = 1,
+  total = 0,
+  pageSize = 15,
+  onPageChange,
+  sortKey,
+  sortDirection,
 }: DataTableProps<T>) {
   const [internalSelected, setInternalSelected] = useState<Set<string>>(new Set());
   const selected = onSelectionChange ? selectedIds : Array.from(internalSelected);
@@ -80,7 +93,7 @@ export function DataTable<T>({
     return <DataTableSkeleton columns={columns.length} rows={6} />;
   }
 
-  if (data.length === 0) {
+  if (data.length === 0 && page === 1) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface py-20">
         {emptyIcon && (
@@ -111,11 +124,11 @@ export function DataTable<T>({
       )}
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm" role="table">
             <thead>
               <tr className="border-b border-border bg-surface-elevated/50">
                 {selectable && (
-                  <th className="w-10 px-4">
+                  <th scope="col" className="w-10 px-4">
                     <Checkbox
                       checked={data.length > 0 && selected.length === data.length}
                       onCheckedChange={() => toggleAll()}
@@ -126,6 +139,14 @@ export function DataTable<T>({
                 {columns.map((col) => (
                 <th
                   key={col.key}
+                  scope="col"
+                  aria-sort={
+                    col.sortable && sortKey === col.key
+                      ? sortDirection
+                      : col.sortable
+                        ? "none"
+                        : undefined
+                  }
                   className={cn(
                     "h-10 px-4 text-left text-[11px] font-semibold uppercase tracking-wider text-text-tertiary",
                     col.className,
@@ -174,12 +195,14 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {totalLabel && (
-        <div className="flex items-center border-t border-border bg-surface-elevated/30 px-4 py-2.5">
-          <span className="text-xs font-medium text-text-tertiary tabular-nums">
-            {totalLabel}
-          </span>
-        </div>
+      {onPageChange && (
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          pageSize={pageSize}
+          onPageChange={onPageChange}
+        />
       )}
       </div>
     </div>

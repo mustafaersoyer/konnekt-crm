@@ -1,5 +1,6 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
+import { securityHeaders } from "./middleware/security-headers";
 import { requestLogger } from "./middleware/request-logger";
 import { handleError } from "./middleware/error-handler";
 import { rateLimit } from "./middleware/rate-limit";
@@ -19,10 +20,15 @@ import { createApiKeyRouter } from "./features/api-keys/api-key.routes";
 import { createAuthRouter } from "./features/auth/auth.routes";
 import { createWorkspaceRouter } from "./features/workspaces/workspace.routes";
 import { createAuditRouter } from "./features/audit/audit.routes";
+import { createSearchRouter } from "./features/search/search.routes";
+import { createSSERouter } from "./features/sse/sse.routes";
+import { createFileRouter } from "./features/files/file.routes";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 
 const app = new OpenAPIHono();
+
+app.use("*", securityHeaders);
 
 app.use("*", cors({
   origin: process.env.WEB_URL ?? "http://localhost:3000",
@@ -31,22 +37,24 @@ app.use("*", cors({
 
 app.use("*", requestLogger);
 
-app.use(
-  "/api/v1/auth/*",
-  rateLimit({
-    max: 10,
-    windowMs: 15 * 60 * 1000,
-    keyPrefix: "auth",
-  }),
-);
-app.use(
-  "/api/v1/*",
-  rateLimit({
-    max: 100,
-    windowMs: 15 * 60 * 1000,
-    keyPrefix: "api",
-  }),
-);
+if (process.env.NODE_ENV !== "development") {
+  app.use(
+    "/api/v1/auth/*",
+    rateLimit({
+      max: 10,
+      windowMs: 15 * 60 * 1000,
+      keyPrefix: "auth",
+    }),
+  );
+  app.use(
+    "/api/v1/*",
+    rateLimit({
+      max: 100,
+      windowMs: 15 * 60 * 1000,
+      keyPrefix: "api",
+    }),
+  );
+}
 
 app.route("/api", health);
 app.route("/api/v1/auth", createAuthRouter(databaseUrl));
@@ -64,6 +72,9 @@ app.route("/api/v1/email", createEmailRouter(databaseUrl));
 app.route("/api/v1/webhooks", createWebhookRouter(databaseUrl));
 app.route("/api/v1/api-keys", createApiKeyRouter(databaseUrl));
 app.route("/api/v1/audit-logs", createAuditRouter(databaseUrl));
+app.route("/api/v1/search", createSearchRouter(databaseUrl));
+app.route("/api/v1/sse", createSSERouter(databaseUrl));
+app.route("/api/v1/files", createFileRouter(databaseUrl));
 
 app.doc("/api/openapi.json", {
   openapi: "3.0.0",

@@ -128,17 +128,17 @@ export function createDealService(repo: DealRepository) {
     async createPipelineWithDefaultStages(ctx: WorkspaceContext, name: string) {
       const pipeline = await repo.createPipeline(ctx.workspaceId, name);
 
-      for (let i = 0; i < DEFAULT_STAGES.length; i++) {
-        const stage = DEFAULT_STAGES[i]!;
-        await repo.createStage(pipeline.id, {
+      await repo.createStages(
+        pipeline.id,
+        DEFAULT_STAGES.map((stage, i) => ({
           name: stage.name,
           color: stage.color,
           probability: stage.probability,
           position: i,
           isWon: stage.isWon ?? false,
           isLost: stage.isLost ?? false,
-        });
-      }
+        })),
+      );
 
       const created = await repo.findPipelineById(ctx.workspaceId, pipeline.id);
       if (!created) throw new NotFoundError("Pipeline", pipeline.id);

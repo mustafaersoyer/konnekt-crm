@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Globe,
   Phone,
@@ -29,6 +30,8 @@ interface CompanyDetailProps {
 
 export function CompanyDetail({ id }: CompanyDetailProps) {
   const router = useRouter();
+  const t = useTranslations("companies");
+  const tc = useTranslations("common");
   const { data, isLoading } = useCompany(id);
   const updateMutation = useUpdateCompany();
   const deleteMutation = useDeleteCompany();
@@ -48,7 +51,7 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
   );
 
   const handleDelete = useCallback(() => {
-    if (!confirm("Are you sure you want to delete this company?")) return;
+    if (!confirm(t("confirmDelete"))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => router.push("/companies"),
     });
@@ -65,10 +68,10 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
           <Building2 size={40} strokeWidth={1.2} className="text-text-tertiary" />
         </div>
         <h2 className="text-lg font-semibold text-text-primary">
-          Company not found
+          {t("notFound")}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          This company may have been deleted.
+          {t("mayBeDeleted")}
         </p>
         <Button
           variant="outline"
@@ -76,7 +79,7 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
           className="mt-5"
           onClick={() => router.push("/companies")}
         >
-          Back to Companies
+          {t("backToCompanies")}
         </Button>
       </div>
     );
@@ -86,14 +89,14 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
     <div className="flex flex-col">
       <Header
         breadcrumbs={[
-          { label: "Companies", href: "/companies" },
+          { label: t("title"), href: "/companies" },
           { label: company.name },
         ]}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               <Pencil size={14} />
-              Edit
+              {tc("edit")}
             </Button>
             <Button
               variant="ghost"
@@ -142,7 +145,7 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
                   )}
                   {company.size && (
                     <span className="flex items-center gap-2">
-                      {company.size} employees
+                      {company.size} {t("employees")}
                     </span>
                   )}
                   {company.phone && (
@@ -162,19 +165,19 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
           {/* Tabs */}
           <div className="rounded-lg border border-border bg-surface ">
             <div className="flex gap-1 border-b border-border px-4 pt-1">
-              <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>Overview</TabButton>
-              <TabButton active={activeTab === "contacts"} onClick={() => setActiveTab("contacts")}>Contacts</TabButton>
-              <TabButton active={activeTab === "deals"} onClick={() => setActiveTab("deals")}>Deals</TabButton>
+              <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>{t("overview")}</TabButton>
+              <TabButton active={activeTab === "contacts"} onClick={() => setActiveTab("contacts")}>{t("contactsTab")}</TabButton>
+              <TabButton active={activeTab === "deals"} onClick={() => setActiveTab("deals")}>{t("dealsTab")}</TabButton>
             </div>
             <div className="p-4">
               {activeTab === "overview" && (
                 <ActivityTimeline companyId={company.id} />
               )}
               {activeTab === "contacts" && (
-                <p className="py-8 text-center text-sm text-text-tertiary">No contacts linked to this company yet.</p>
+                <p className="py-8 text-center text-sm text-text-tertiary">{t("noContactsLinked")}</p>
               )}
               {activeTab === "deals" && (
-                <p className="py-8 text-center text-sm text-text-tertiary">No deals linked to this company yet.</p>
+                <p className="py-8 text-center text-sm text-text-tertiary">{t("noDealsLinked")}</p>
               )}
             </div>
           </div>
@@ -184,10 +187,10 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
         <aside className="w-full shrink-0 lg:w-80">
           <div className="rounded-lg border border-border bg-surface p-4">
             <h3 className="mb-4 text-[13px] font-semibold text-text-primary">
-              Details
+              {t("details")}
             </h3>
             <div className="flex flex-col gap-5">
-              <DetailRow icon={Tag} label="Tags">
+              <DetailRow icon={Tag} label={t("tags")}>
                 {(company.tags ?? []).length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {(company.tags ?? []).map((tag) => (
@@ -197,23 +200,23 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
                     ))}
                   </div>
                 ) : (
-                  <span className="text-sm text-text-tertiary">No tags</span>
+                  <span className="text-sm text-text-tertiary">{t("noTags")}</span>
                 )}
               </DetailRow>
 
-              <DetailRow icon={MapPin} label="Address">
+              <DetailRow icon={MapPin} label={t("address")}>
                 <span className="text-sm text-text-secondary">
                   {company.address ?? "—"}
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Phone} label="Phone">
+              <DetailRow icon={Phone} label={t("phone")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {company.phone ?? "—"}
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Calendar} label="Created">
+              <DetailRow icon={Calendar} label={t("created")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {new Date(company.createdAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -223,7 +226,7 @@ export function CompanyDetail({ id }: CompanyDetailProps) {
                 </span>
               </DetailRow>
 
-              <DetailRow icon={Clock} label="Last updated">
+              <DetailRow icon={Clock} label={t("lastUpdated")}>
                 <span className="text-sm text-text-secondary tabular-nums">
                   {new Date(company.updatedAt).toLocaleDateString("en-US", {
                     month: "long",

@@ -3,18 +3,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { CreateWebhookInput } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useCreateWebhook() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CreateWebhookInput) => {
-      const res = await fetch(`${API_URL}/api/v1/webhooks`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/webhooks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data),
       });
       if (!res.ok) {
@@ -36,9 +34,8 @@ export function useDeleteWebhook() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`${API_URL}/api/v1/webhooks/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/webhooks/${id}`, {
         method: "DELETE",
-        credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to delete webhook");
       return res.json();

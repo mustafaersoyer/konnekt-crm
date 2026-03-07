@@ -16,6 +16,7 @@ import { Header } from "@/components/layout/header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOverview } from "../hooks/use-overview";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import { RevenueChart } from "./revenue-chart";
 import { PipelineFunnel } from "./pipeline-funnel";
 import { DealsRatioChart } from "./deals-ratio-chart";
@@ -98,12 +99,23 @@ function StatsSkeleton() {
 }
 
 export function DashboardOverview() {
+  const t = useTranslations("dashboard");
+  const tNav = useTranslations("navigation");
   const { data, isLoading } = useOverview();
-  const overview = data?.data;
+  const overview = data?.data ?? {
+    totalContacts: 0,
+    totalCompanies: 0,
+    openDeals: 0,
+    openDealValue: 0,
+    wonRevenue: 0,
+    openTasks: 0,
+    overdueTasks: 0,
+    openTickets: 0,
+  };
 
   return (
     <div className="flex flex-col">
-      <Header breadcrumbs={[{ label: "Home" }]} />
+      <Header breadcrumbs={[{ label: tNav("home") }]} />
 
       <div className="flex flex-col gap-4 p-4">
         {/* Top row: key numbers */}
@@ -116,74 +128,74 @@ export function DashboardOverview() {
               </div>
             ))}
           </div>
-        ) : overview ? (
+        ) : (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-lg border border-border bg-surface p-4">
-              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">Pipeline</div>
+              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">{t("pipeline")}</div>
               <div className="font-mono-num mt-1 text-[22px] font-bold leading-none text-text-primary">
                 {formatCurrency(overview.openDealValue)}
               </div>
-              <div className="mt-1.5 text-[11px] text-text-tertiary">{overview.openDeals} active deals</div>
+              <div className="mt-1.5 text-[11px] text-text-tertiary">{t("activeDeals", { count: overview.openDeals })}</div>
             </div>
             <div className="rounded-lg border border-border bg-surface p-4">
-              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">Revenue</div>
+              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">{t("revenue")}</div>
               <div className="font-mono-num mt-1 text-[22px] font-bold leading-none text-success">
                 {formatCurrency(overview.wonRevenue)}
               </div>
               <div className="mt-1.5 flex items-center gap-1 text-[11px] text-success">
-                <ArrowUpRight size={10} /> Won deals
+                <ArrowUpRight size={10} /> {t("wonDeals")}
               </div>
             </div>
             <div className="rounded-lg border border-border bg-surface p-4">
-              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">Contacts</div>
+              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">{tNav("contacts")}</div>
               <div className="font-mono-num mt-1 text-[22px] font-bold leading-none text-text-primary">
                 {formatNumber(overview.totalContacts)}
               </div>
-              <div className="mt-1.5 text-[11px] text-text-tertiary">{formatNumber(overview.totalCompanies)} companies</div>
+              <div className="mt-1.5 text-[11px] text-text-tertiary">{t("companiesCount", { count: formatNumber(overview.totalCompanies) })}</div>
             </div>
             <div className="rounded-lg border border-border bg-surface p-4">
-              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">Tasks</div>
+              <div className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">{tNav("tasks")}</div>
               <div className="font-mono-num mt-1 text-[22px] font-bold leading-none text-text-primary">
                 {overview.openTasks}
               </div>
               {overview.overdueTasks > 0 ? (
                 <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-error">
-                  <AlertTriangle size={10} /> {overview.overdueTasks} overdue
+                  <AlertTriangle size={10} /> {t("overdueCount", { count: overview.overdueTasks })}
                 </div>
               ) : (
-                <div className="mt-1.5 text-[11px] text-text-tertiary">All on track</div>
+                <div className="mt-1.5 text-[11px] text-text-tertiary">{t("allOnTrack")}</div>
               )}
             </div>
           </div>
-        ) : null}
+        )}
 
         {/* Stats panel + Revenue chart */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
           {/* Left: stats list */}
           {isLoading ? (
             <StatsSkeleton />
-          ) : overview ? (
+          ) : (
             <div className="rounded-lg border border-border bg-surface">
               <div className="border-b border-border px-3 py-2">
-                <span className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">Quick Stats</span>
+                <span className="text-[10.5px] font-medium uppercase tracking-wider text-text-tertiary">{t("quickStats")}</span>
               </div>
               <div className="divide-y divide-border">
-                <Stat label="Contacts" value={formatNumber(overview.totalContacts)} icon={Users} color="bg-entity-contacts/12 text-entity-contacts" href="/contacts" />
-                <Stat label="Companies" value={formatNumber(overview.totalCompanies)} icon={Building2} color="bg-entity-companies/12 text-entity-companies" href="/companies" />
-                <Stat label="Open Deals" value={overview.openDeals} icon={TrendingUp} color="bg-entity-deals/12 text-entity-deals" href="/deals" />
+                <Stat label={tNav("contacts")} value={formatNumber(overview.totalContacts)} icon={Users} color="bg-entity-contacts/12 text-entity-contacts" href="/contacts" />
+                <Stat label={tNav("companies")} value={formatNumber(overview.totalCompanies)} icon={Building2} color="bg-entity-companies/12 text-entity-companies" href="/companies" />
+                <Stat label={t("openDeals")} value={overview.openDeals} icon={TrendingUp} color="bg-entity-deals/12 text-entity-deals" href="/deals" />
                 <Stat
-                  label="Open Tasks"
+                  label={t("openTasks")}
                   value={overview.openTasks}
                   icon={CheckSquare}
                   color="bg-entity-tasks/12 text-entity-tasks"
                   href="/tasks"
-                  badge={overview.overdueTasks > 0 ? { text: `${overview.overdueTasks} late`, variant: "error" } : undefined}
+                  badge={overview.overdueTasks > 0 ? { text: t("lateBadge", { count: overview.overdueTasks }), variant: "error" } : undefined}
                 />
-                <Stat label="Tickets" value={overview.openTickets} icon={LifeBuoy} color="bg-entity-tickets/12 text-entity-tickets" href="/tickets" />
-                <Stat label="Automations" value="3" icon={Zap} color="bg-entity-automations/12 text-entity-automations" href="/automations" badge={{ text: "Active", variant: "success" }} />
+                <Stat label={tNav("tickets")} value={overview.openTickets} icon={LifeBuoy} color="bg-entity-tickets/12 text-entity-tickets" href="/tickets" />
+                <Stat label={tNav("automations")} value="3" icon={Zap} color="bg-entity-automations/12 text-entity-automations" href="/automations" badge={{ text: t("active"), variant: "success" }} />
               </div>
             </div>
-          ) : null}
+          )}
 
           {/* Right: Revenue chart */}
           <div className="lg:col-span-3"><RevenueChart /></div>

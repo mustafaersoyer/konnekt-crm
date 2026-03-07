@@ -10,6 +10,7 @@ import { workspaceContext, getWorkspaceContext } from "../../middleware/workspac
 import { createContactRepository } from "./contact.repository";
 import { createContactService } from "./contact.service";
 import { createDb } from "@relate/db";
+import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const contactResponseSchema = z.object({
   id: z.string().uuid(),
@@ -39,8 +40,12 @@ const listRoute = createRoute({
         "application/json": {
           schema: z.object({
             data: z.array(contactResponseSchema),
-            nextCursor: z.string().nullable(),
-            hasMore: z.boolean(),
+            pagination: z.object({
+              page: z.number(),
+              pageSize: z.number(),
+              total: z.number(),
+              totalPages: z.number(),
+            }),
           }),
         },
       },
@@ -294,8 +299,7 @@ function createContactRouter(databaseUrl: string) {
     return c.json(
       {
         data: (result.data as ContactRow[]).map(serializeContact),
-        nextCursor: result.nextCursor,
-        hasMore: result.hasMore,
+        pagination: result.pagination,
       },
       200,
     );
@@ -314,6 +318,16 @@ function createContactRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const contact = await service.create(ctx, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "created",
+      entityType: "contact",
+      entityId: (contact as ContactRow).id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeContact(contact as ContactRow) }, 201);
   });
 
@@ -323,6 +337,16 @@ function createContactRouter(databaseUrl: string) {
     const ctx = getWorkspaceContext(c);
     const contact = await service.update(ctx, id, body);
 
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "updated",
+      entityType: "contact",
+      entityId: id,
+      newValues: body as Record<string, unknown>,
+      ...meta,
+    });
+
     return c.json({ data: serializeContact(contact as ContactRow) }, 200);
   });
 
@@ -330,6 +354,15 @@ function createContactRouter(databaseUrl: string) {
     const { id } = c.req.valid("param");
     const ctx = getWorkspaceContext(c);
     await service.delete(ctx, id);
+
+    const meta = extractRequestMeta(c);
+    writeAuditLog({
+      ctx,
+      action: "deleted",
+      entityType: "contact",
+      entityId: id,
+      ...meta,
+    });
 
     return c.json({ message: "Contact deleted" }, 200);
   });
@@ -343,6 +376,16 @@ function createContactRouter(databaseUrl: string) {
       body.ids,
       body.data,
     );
+
+    const meta = extractRequestMeta(c);
+    const action = body.action === "delete" ? "batch_deleted" : "batch_updated";
+    writeAuditLog({
+      ctx,
+      action,
+      entityType: "contact",
+      newValues: { ids: body.ids, action: body.action },
+      ...meta,
+    });
 
     return c.json({ count: result.count }, 200);
   });

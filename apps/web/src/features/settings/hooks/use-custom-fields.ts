@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface CustomFieldData {
   id: string;
@@ -22,9 +21,7 @@ export function useCustomFields(entityType?: string) {
     queryKey: ["custom-fields", entityType],
     queryFn: async (): Promise<{ data: CustomFieldData[] }> => {
       const params = entityType ? `?entityType=${entityType}` : "";
-      const res = await fetch(`${API_URL}/api/v1/custom-fields${params}`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/custom-fields${params}`);
       if (!res.ok) throw new Error("Failed to fetch custom fields");
       return res.json();
     },

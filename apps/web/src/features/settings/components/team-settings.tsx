@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { inviteMemberSchema, type InviteMemberInput } from "@relate/validators";
@@ -29,6 +30,8 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export function TeamSettings() {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data: workspacesData } = useWorkspaces();
   const workspaceId = workspacesData?.data?.[0]?.id;
@@ -58,24 +61,24 @@ export function TeamSettings() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-text-primary">Team Members</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t("teamMembers")}</h3>
           <p className="mt-1 text-xs text-text-tertiary">
-            Manage workspace members and their roles.
+            {t("teamMembersDescription")}
           </p>
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)} disabled={!workspaceId}>
           <Plus size={16} />
-          Invite Member
+          {t("inviteMember")}
         </Button>
       </div>
 
       <div className="rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
           <Users size={16} className="text-text-tertiary" />
-          <h4 className="text-[13px] font-semibold text-text-primary">Members</h4>
+          <h4 className="text-[13px] font-semibold text-text-primary">{t("members")}</h4>
         </div>
         {members.length === 0 ? (
-          <p className="mt-4 text-[13px] text-text-tertiary">No members yet.</p>
+          <p className="mt-4 text-[13px] text-text-tertiary">{t("noMembers")}</p>
         ) : (
           <div className="mt-4 flex flex-col gap-2">
             {members.map((m) => (
@@ -118,6 +121,8 @@ function InviteMemberDialog({
   onSubmit: (data: InviteMemberInput) => void;
   isSubmitting?: boolean;
 }) {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -132,9 +137,9 @@ function InviteMemberDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite Member</DialogTitle>
+          <DialogTitle>{t("inviteMember")}</DialogTitle>
           <DialogDescription>
-            Send an invitation to join your workspace.
+            {t("inviteMemberDescription")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -145,7 +150,7 @@ function InviteMemberDialog({
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <Input
               id="email"
               type="email"
@@ -157,7 +162,7 @@ function InviteMemberDialog({
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="role">Role</Label>
+            <Label htmlFor="role">{t("role")}</Label>
             <select
               id="role"
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -173,11 +178,11 @@ function InviteMemberDialog({
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Inviting…" : "Invite"}
+              {isSubmitting ? t("inviting") : t("invite")}
             </Button>
           </DialogFooter>
         </form>

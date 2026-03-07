@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relate-web
+  namespace: relate
+  labels:
+    app: relate-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: relate-web
+  template:
+    metadata:
+      labels:
+        app: relate-web
+    spec:
+      containers:
+        - name: web
+          image: relate-web:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: relate-config
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10

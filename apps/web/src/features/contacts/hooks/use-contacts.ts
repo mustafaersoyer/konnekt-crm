@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { PAGINATION } from "@relate/config";
 import type { ContactListQuery } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface ContactData {
   id: string;
@@ -21,30 +21,40 @@ interface ContactData {
   updatedAt: string;
 }
 
-interface ContactListResponse {
-  data: ContactData[];
-  nextCursor: string | null;
-  hasMore: boolean;
+interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
-export function useContacts(filters: Partial<ContactListQuery> = {}) {
+interface ContactListResponse {
+  data: ContactData[];
+  pagination: PaginationMeta;
+}
+
+function buildParams(
+  filters: Partial<ContactListQuery>,
+  page: number,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  params.set("pageSize", String(PAGINATION.DEFAULT_PAGE_SIZE));
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  return params;
+}
+
+export function useContacts(filters: Partial<ContactListQuery> = {}, page = 1) {
   return useQuery({
-    queryKey: ["contacts", filters],
+    queryKey: ["contacts", filters, page],
     queryFn: async (): Promise<ContactListResponse> => {
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(filters)) {
-        if (value !== undefined && value !== "") {
-          params.set(key, String(value));
-        }
-      }
-
-      const url = `${API_URL}/api/v1/contacts${params.toString() ? `?${params}` : ""}`;
-      const res = await fetch(url, { credentials: "include" });
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch contacts");
-      }
-
+      const params = buildParams(filters, page);
+      const res = await fetchWithAuth(`${API_URL}/api/v1/contacts?${params}`);
+      if (!res.ok) throw new Error("Failed to fetch contacts");
       return res.json();
     },
   });

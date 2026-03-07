@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export interface ApiKeyData {
   id: string;
@@ -15,9 +14,7 @@ export function useApiKeys() {
   return useQuery({
     queryKey: ["api-keys"],
     queryFn: async (): Promise<{ data: ApiKeyData[] }> => {
-      const res = await fetch(`${API_URL}/api/v1/api-keys`, {
-        credentials: "include",
-      });
+      const res = await fetchWithAuth(`${API_URL}/api/v1/api-keys`);
       if (!res.ok) throw new Error("Failed to fetch API keys");
       return res.json();
     },

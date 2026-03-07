@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createCustomFieldSchema, type CreateCustomFieldInput } from "@relate/validators";
@@ -51,6 +52,8 @@ function groupByEntityType(fields: CustomFieldData[]) {
 }
 
 export function CustomFieldsSettings() {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data, isLoading } = useCustomFields();
   const createMutation = useCreateCustomField();
@@ -82,9 +85,9 @@ export function CustomFieldsSettings() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-text-primary">Custom Fields</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t("customFields")}</h3>
           <p className="mt-1 text-xs text-text-tertiary">
-            Define custom fields for contacts, companies, deals, and tickets.
+            {t("customFieldsDescription")}
           </p>
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
@@ -110,7 +113,7 @@ export function CustomFieldsSettings() {
 
               {entityFields.length === 0 ? (
                 <p className="mt-4 text-[13px] text-text-tertiary">
-                  No custom fields defined.
+                  {t("noCustomFields")}
                 </p>
               ) : (
                 <div className="mt-4 flex flex-col gap-2">
@@ -173,6 +176,8 @@ function AddCustomFieldDialog({
   onSubmit,
   isSubmitting,
 }: AddCustomFieldDialogProps) {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const {
     register,
     handleSubmit,
@@ -206,9 +211,9 @@ function AddCustomFieldDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Custom Field</DialogTitle>
+          <DialogTitle>{t("addCustomField")}</DialogTitle>
           <DialogDescription>
-            Create a new custom field definition for your entities.
+            {t("addCustomFieldDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -217,7 +222,7 @@ function AddCustomFieldDialog({
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{t("name")}</Label>
             <Input
               id="name"
               placeholder="e.g. Industry"
@@ -230,7 +235,7 @@ function AddCustomFieldDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="fieldType">Type</Label>
+              <Label htmlFor="fieldType">{t("type")}</Label>
               <select
                 id="fieldType"
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -244,7 +249,7 @@ function AddCustomFieldDialog({
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="entityType">Entity</Label>
+              <Label htmlFor="entityType">{t("entity")}</Label>
               <select
                 id="entityType"
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -261,7 +266,7 @@ function AddCustomFieldDialog({
 
           {showOptions && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="options">Options (comma-separated)</Label>
+              <Label htmlFor="options">{t("optionsCommaSeparated")}</Label>
               <Input
                 id="options"
                 placeholder="Option 1, Option 2, Option 3"
@@ -283,18 +288,18 @@ function AddCustomFieldDialog({
               className="rounded border-border"
             />
             <Label htmlFor="isRequired" className="text-[13px] font-normal">
-              Required field
+              {t("requiredField")}
             </Label>
           </div>
 
           <DialogFooter>
             <DialogClose>
               <Button type="button" variant="ghost" disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating..." : "Add Field"}
+              {isSubmitting ? tc("creating") : t("addField")}
             </Button>
           </DialogFooter>
         </form>

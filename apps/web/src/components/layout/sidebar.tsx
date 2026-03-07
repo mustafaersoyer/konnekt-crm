@@ -12,33 +12,43 @@ import {
   Zap,
   Settings,
   ChevronDown,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { useAuthStore } from "@/stores/auth.store";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
+import { useTranslations } from "next-intl";
 
-const workspace = [
-  { label: "Home", href: "/", icon: LayoutDashboard },
+export const workspace = [
+  { labelKey: "home", href: "/", icon: LayoutDashboard },
 ];
 
-const tracker = [
-  { label: "Contacts", href: "/contacts", icon: Users },
-  { label: "Companies", href: "/companies", icon: Building2 },
-  { label: "Deals", href: "/deals", icon: TrendingUp },
+export const tracker = [
+  { labelKey: "contacts", href: "/contacts", icon: Users },
+  { labelKey: "companies", href: "/companies", icon: Building2 },
+  { labelKey: "deals", href: "/deals", icon: TrendingUp },
 ];
 
-const tools = [
-  { label: "Tasks", href: "/tasks", icon: CheckSquare },
-  { label: "Tickets", href: "/tickets", icon: LifeBuoy },
-  { label: "Automations", href: "/automations", icon: Zap },
+export const tools = [
+  { labelKey: "tasks", href: "/tasks", icon: CheckSquare },
+  { labelKey: "tickets", href: "/tickets", icon: LifeBuoy },
+  { labelKey: "automations", href: "/automations", icon: Zap },
 ];
 
-function NavGroup({ label, items, pathname }: { label: string; items: typeof workspace; pathname: string }) {
+export type NavItem = (typeof workspace)[number];
+
+export function NavGroup({ label, items, pathname, onNavigate }: { label: string; items: typeof workspace; pathname: string; onNavigate?: () => void }) {
+  const t = useTranslations("navigation");
+
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
   }
 
   return (
-    <div className="flex flex-col gap-px">
+    <div className="flex flex-col gap-px" role="group" aria-label={label}>
       <span className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-sidebar-text/60">
         {label}
       </span>
@@ -49,6 +59,8 @@ function NavGroup({ label, items, pathname }: { label: string; items: typeof wor
           <Link
             key={item.href}
             href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-md px-2 py-[5px] text-[12.5px] transition-colors duration-100",
               active
@@ -57,7 +69,7 @@ function NavGroup({ label, items, pathname }: { label: string; items: typeof wor
             )}
           >
             <Icon size={15} strokeWidth={active ? 2 : 1.5} className={active ? "text-primary" : ""} />
-            {item.label}
+            {t(item.labelKey)}
           </Link>
         );
       })}
@@ -67,9 +79,30 @@ function NavGroup({ label, items, pathname }: { label: string; items: typeof wor
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { user, logout } = useAuthStore();
+  const tNav = useTranslations("navigation");
+  const tAuth = useTranslations("auth");
+
+  const initials = user?.name
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : "?";
+
+  async function handleLogout() {
+    try {
+      await fetchWithAuth(`${API_URL}/api/v1/auth/logout`, { method: "POST" });
+    } catch {
+      // proceed with client-side logout regardless
+    }
+    logout();
+  }
 
   return (
-    <aside className="hidden w-(--sidebar-width) shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+    <aside className="hidden w-(--sidebar-width) shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex" role="navigation" aria-label="Main navigation">
       {/* Workspace header */}
       <div className="flex h-11 items-center gap-2 border-b border-sidebar-border px-3">
         <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-white">
@@ -83,15 +116,20 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
-        <NavGroup label="Workspace" items={workspace} pathname={pathname} />
-        <NavGroup label="CRM" items={tracker} pathname={pathname} />
-        <NavGroup label="Tools" items={tools} pathname={pathname} />
+        <NavGroup label={tNav("workspace")} items={workspace} pathname={pathname} />
+        <NavGroup label={tNav("crm")} items={tracker} pathname={pathname} />
+        <NavGroup label={tNav("tools")} items={tools} pathname={pathname} />
       </nav>
 
       {/* Bottom */}
       <div className="border-t border-sidebar-border px-2 py-2">
+        <div className="mb-2 flex items-center justify-center gap-3">
+          <ThemeToggle compact />
+          <LocaleSwitcher compact />
+        </div>
         <Link
           href="/settings"
+          aria-current={pathname.startsWith("/settings") ? "page" : undefined}
           className={cn(
             "flex items-center gap-2.5 rounded-md px-2 py-[5px] text-[12.5px] transition-colors duration-100",
             pathname.startsWith("/settings")
@@ -100,19 +138,28 @@ export function Sidebar() {
           )}
         >
           <Settings size={15} strokeWidth={1.5} />
-          Settings
+          {tNav("settings")}
         </Link>
 
         {/* User */}
-        <button
-          type="button"
-          className="mt-1 flex w-full items-center gap-2.5 rounded-md px-2 py-[5px] text-left transition-colors duration-100 hover:bg-sidebar-hover"
-        >
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-entity-contacts/20 text-[9px] font-bold text-entity-contacts">
-            DU
+        <div className="mt-1 flex items-center gap-1">
+          <div className="flex flex-1 items-center gap-2.5 rounded-md px-2 py-[5px]">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-entity-contacts/20 text-[9px] font-bold text-entity-contacts">
+              {initials}
+            </div>
+            <span className="truncate text-[12px] text-sidebar-text">
+              {user?.name ?? tNav("loading")}
+            </span>
           </div>
-          <span className="truncate text-[12px] text-sidebar-text">Dev User</span>
-        </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sidebar-text/60 transition-colors hover:bg-sidebar-hover hover:text-sidebar-text"
+            aria-label={tAuth("signOut")}
+          >
+            <LogOut size={14} />
+          </button>
+        </div>
       </div>
     </aside>
   );

@@ -1,10 +1,13 @@
+"use client";
+
+import { use } from "react";
 import { TicketDetail } from "@/features/tickets/components/ticket-detail";
 
-export default async function TicketDetailPage({
+export default function TicketDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const { id } = use(params);
   return <TicketDetail id={id} />;
 }

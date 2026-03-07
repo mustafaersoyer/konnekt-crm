@@ -6,8 +6,7 @@ import type {
   CreateAutomationInput,
   UpdateAutomationInput,
 } from "@relate/validators";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 function getHeaders() {
   return {
@@ -20,10 +19,9 @@ export function useCreateAutomation() {
 
   return useMutation({
     mutationFn: async (data: CreateAutomationInput) => {
-      const res = await fetch(`${API_URL}/api/v1/automations`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/automations`, {
         method: "POST",
         headers: getHeaders(),
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -54,10 +52,9 @@ export function useUpdateAutomation() {
       id,
       data,
     }: { id: string; data: UpdateAutomationInput }) => {
-      const res = await fetch(`${API_URL}/api/v1/automations/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/automations/${id}`, {
         method: "PATCH",
         headers: getHeaders(),
-        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -86,9 +83,8 @@ export function useDeleteAutomation() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`${API_URL}/api/v1/automations/${id}`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/automations/${id}`, {
         method: "DELETE",
-        credentials: "include",
       });
 
       if (!res.ok) {
@@ -112,10 +108,9 @@ export function useToggleAutomation() {
 
   return useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
-      const res = await fetch(`${API_URL}/api/v1/automations/${id}/toggle`, {
+      const res = await fetchWithAuth(`${API_URL}/api/v1/automations/${id}/toggle`, {
         method: "POST",
         headers: getHeaders(),
-        credentials: "include",
         body: JSON.stringify({ isActive }),
       });
 

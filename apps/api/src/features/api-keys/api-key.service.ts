@@ -1,13 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { WorkspaceContext } from "@relate/types";
 import type { CreateApiKeyInput } from "@relate/validators";
+import { API_KEY_PREFIX } from "@relate/config";
 import { NotFoundError } from "../../lib/errors";
 import type { ApiKeyRepository } from "./api-key.repository";
 
-const KEY_PREFIX = "rlt_";
-
 function generateKey(): string {
-  return KEY_PREFIX + randomBytes(24).toString("base64url");
+  return API_KEY_PREFIX + randomBytes(24).toString("base64url");
 }
 
 function hashKey(key: string): string {
@@ -24,7 +23,7 @@ export function createApiKeyService(repo: ApiKeyRepository) {
       const keys = await repo.findAll(ctx.workspaceId);
       return keys.map((k) => ({
         ...k,
-        keyMasked: `${KEY_PREFIX}****${k.keyPrefix}`,
+        keyMasked: `${API_KEY_PREFIX}****${k.keyPrefix}`,
       }));
     },
 
@@ -35,7 +34,7 @@ export function createApiKeyService(repo: ApiKeyRepository) {
       }
       return {
         ...key,
-        keyMasked: `${KEY_PREFIX}****${key.keyPrefix}`,
+        keyMasked: `${API_KEY_PREFIX}****${key.keyPrefix}`,
       };
     },
 
@@ -55,7 +54,7 @@ export function createApiKeyService(repo: ApiKeyRepository) {
       return {
         ...record,
         key: rawKey,
-        keyMasked: `${KEY_PREFIX}****${keyPrefix}`,
+        keyMasked: `${API_KEY_PREFIX}****${keyPrefix}`,
       };
     },
 
@@ -72,7 +71,7 @@ export function createApiKeyService(repo: ApiKeyRepository) {
       workspaceId: string;
       userId: string;
     } | null> {
-      if (!apiKey.startsWith(KEY_PREFIX)) {
+      if (!apiKey.startsWith(API_KEY_PREFIX)) {
         return null;
       }
       const keyHash = hashKey(apiKey);

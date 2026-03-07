@@ -1,4 +1,4 @@
-import { and, eq, isNull, ilike, desc, asc, gt, lt, sql, inArray } from "drizzle-orm";
+import { and, eq, isNull, ilike, desc, asc, sql, inArray } from "drizzle-orm";
 import type { Database } from "@relate/db";
 import { deals, pipelines, pipelineStages } from "@relate/db";
 import type {
@@ -34,44 +34,19 @@ export interface DealRow {
 export function createDealRepository(db: Database) {
   return {
     async findAll(workspaceId: string, query: DealListQuery) {
-      const {
-        cursor,
-        limit,
-        q,
-        pipelineId,
-        stageId,
-        ownerId,
-        contactId,
-        status,
-        sortBy,
-        sortOrder,
-      } = query;
-      const fetchLimit = limit + 1;
+      const { page, pageSize, q, pipelineId, stageId, ownerId, contactId, status, sortBy, sortOrder } = query;
+      const offset = (page - 1) * pageSize;
 
       const conditions = [
         eq(deals.workspaceId, workspaceId),
         isNull(deals.deletedAt),
       ];
 
-      if (q) {
-        conditions.push(ilike(deals.title, `%${q}%`));
-      }
-
-      if (pipelineId) {
-        conditions.push(eq(deals.pipelineId, pipelineId));
-      }
-
-      if (stageId) {
-        conditions.push(eq(deals.stageId, stageId));
-      }
-
-      if (ownerId) {
-        conditions.push(eq(deals.ownerId, ownerId));
-      }
-
-      if (contactId) {
-        conditions.push(eq(deals.contactId, contactId));
-      }
+      if (q) conditions.push(ilike(deals.title, `%${q}%`));
+      if (pipelineId) conditions.push(eq(deals.pipelineId, pipelineId));
+      if (stageId) conditions.push(eq(deals.stageId, stageId));
+      if (ownerId) conditions.push(eq(deals.ownerId, ownerId));
+      if (contactId) conditions.push(eq(deals.contactId, contactId));
 
       if (status === "open") {
         conditions.push(isNull(deals.wonAt));
@@ -91,24 +66,20 @@ export function createDealRepository(db: Database) {
       }[sortBy] ?? deals.createdAt;
 
       const orderFn = sortOrder === "asc" ? asc : desc;
+      const whereClause = and(...conditions);
 
-      if (cursor) {
-        const direction = sortOrder === "asc" ? gt : lt;
-        conditions.push(direction(deals.id, cursor));
-      }
+      const [countResult, rows] = await Promise.all([
+        db.select({ count: sql<number>`count(*)::int` }).from(deals).where(whereClause),
+        db.select().from(deals).where(whereClause)
+          .orderBy(orderFn(sortColumn), desc(deals.id))
+          .limit(pageSize).offset(offset),
+      ]);
 
-      const rows = await db
-        .select()
-        .from(deals)
-        .where(and(...conditions))
-        .orderBy(orderFn(sortColumn), desc(deals.id))
-        .limit(fetchLimit);
-
-      const hasMore = rows.length > limit;
-      const data = hasMore ? rows.slice(0, limit) : rows;
-      const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]!.id : null;
-
-      return { data, nextCursor, hasMore };
+      const total = countResult[0]?.count ?? 0;
+      return {
+        data: rows,
+        pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      };
     },
 
     async findById(workspaceId: string, id: string) {
@@ -357,6 +328,37 @@ export function createDealRepository(db: Database) {
         .returning();
 
       return row!;
+    },
+
+    async createStages(
+      pipelineId: string,
+      stages: Array<{
+        name: string;
+        color?: string;
+        probability?: number;
+        position: number;
+        isWon?: boolean;
+        isLost?: boolean;
+      }>,
+    ) {
+      if (stages.length === 0) return [];
+
+      const rows = await db
+        .insert(pipelineStages)
+        .values(
+          stages.map((s) => ({
+            pipelineId,
+            name: s.name,
+            color: s.color ?? "#6B7280",
+            probability: s.probability ?? 0,
+            position: s.position,
+            isWon: s.isWon ?? false,
+            isLost: s.isLost ?? false,
+          })),
+        )
+        .returning();
+
+      return rows;
     },
 
     async findStageById(id: string) {

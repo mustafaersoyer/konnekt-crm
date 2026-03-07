@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Users, Plus, Search, Download, Upload, Trash2, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Header } from "@/components/layout/header";
-import { DataTable, type Column } from "@/components/shared/data-table";
+import { VirtualDataTable } from "@/components/shared/virtual-data-table";
+import type { Column } from "@/components/shared/data-table";
 import { useContacts } from "../hooks/use-contacts";
 import { useCreateContact, useBatchContacts } from "../hooks/use-contact-mutations";
 import { ContactForm } from "./contact-form";
@@ -28,6 +30,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 export function ContactList() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const t = useTranslations("contacts");
+  const tc = useTranslations("common");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -37,16 +41,17 @@ export function ContactList() {
   const [tagOpen, setTagOpen] = useState(false);
   const [tagValue, setTagValue] = useState("");
 
-  const { data, isLoading } = useContacts(
-    search ? { q: search } : {},
-  );
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading } = useContacts(search ? { q: search } : {}, page);
   const createMutation = useCreateContact();
   const batchMutation = useBatchContacts();
 
   const contacts = data?.data ?? [];
+  const pagination = data?.pagination;
 
   const handleBulkDelete = useCallback(() => {
-    if (!confirm(`Delete ${selectedIds.length} selected contact(s)?`)) return;
+    if (!confirm(t("confirmBulkDelete", { count: selectedIds.length }))) return;
     batchMutation.mutate(
       { action: "delete", ids: selectedIds },
       { onSuccess: () => setSelectedIds([]) },
@@ -56,7 +61,7 @@ export function ContactList() {
   const handleBulkTag = useCallback(() => {
     const tag = tagValue.trim();
     if (!tag) {
-      toast.error("Enter a tag");
+      toast.error(t("enterATag"));
       return;
     }
     batchMutation.mutate(
@@ -85,7 +90,7 @@ export function ContactList() {
       credentials: "include",
     });
     if (!res.ok) {
-      toast.error("Failed to export contacts");
+      toast.error(t("exportFailed"));
       return;
     }
     const blob = await res.blob();
@@ -95,7 +100,7 @@ export function ContactList() {
     a.download = "contacts.csv";
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Contacts exported");
+    toast.success(t("contactsExported"));
   }, []);
 
   const handleImportCsv = useCallback(
@@ -117,17 +122,20 @@ export function ContactList() {
         const result = await res.json();
 
         if (!res.ok) {
-          toast.error(result.errors?.[0] ?? "Failed to import contacts");
+          toast.error(result.errors?.[0] ?? t("importFailed"));
           return;
         }
 
         queryClient.invalidateQueries({ queryKey: ["contacts"] });
+        const msg = t("importedCount", { count: result.imported });
         toast.success(
-          `Imported ${result.imported} contact(s)${result.errors?.length ? `. ${result.errors.length} error(s)` : ""}`,
+          result.errors?.length
+            ? `${msg} ${t("importErrors", { count: result.errors.length })}`
+            : msg,
         );
         setImportOpen(false);
       } catch {
-        toast.error("Failed to import contacts");
+        toast.error(t("importFailed"));
       } finally {
         setImporting(false);
         e.target.value = "";
@@ -139,7 +147,7 @@ export function ContactList() {
   const columns: Column<ContactData>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("name"),
       render: (row) => (
         <div className="flex items-center gap-3">
           <ContactAvatar firstName={row.firstName} lastName={row.lastName} />
@@ -156,14 +164,14 @@ export function ContactList() {
     },
     {
       key: "email",
-      header: "Email",
+      header: t("email"),
       render: (row) => (
         <span className="text-text-secondary">{row.email ?? "—"}</span>
       ),
     },
     {
       key: "phone",
-      header: "Phone",
+      header: t("phone"),
       render: (row) => (
         <span className="text-text-secondary tabular-nums">{row.phone ?? "—"}</span>
       ),
@@ -171,7 +179,7 @@ export function ContactList() {
     },
     {
       key: "tags",
-      header: "Tags",
+      header: t("tags"),
       render: (row) => (
         <div className="flex gap-1.5">
           {(row.tags ?? []).slice(0, 3).map((tag) => (
@@ -185,7 +193,7 @@ export function ContactList() {
     },
     {
       key: "createdAt",
-      header: "Created",
+      header: t("created"),
       render: (row) => (
         <span className="text-xs text-text-tertiary tabular-nums">
           {formatRelativeDate(row.createdAt)}
@@ -198,20 +206,20 @@ export function ContactList() {
   return (
     <div className="flex flex-col">
       <Header
-        breadcrumbs={[{ label: "Contacts" }]}
+        breadcrumbs={[{ label: t("title") }]}
         actions={
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={handleExportCsv}>
               <Download size={16} />
-              Export CSV
+              {t("exportCsv")}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
               <Upload size={16} />
-              Import CSV
+              {t("importCsv")}
             </Button>
             <Button size="sm" onClick={() => setFormOpen(true)}>
               <Plus size={16} />
-              New Contact
+              {t("addContact")}
             </Button>
           </div>
         }
@@ -226,21 +234,25 @@ export function ContactList() {
               className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary"
             />
             <Input
-              placeholder="Search contacts..."
+              placeholder={t("searchPlaceholder")}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               className="pl-9"
             />
           </div>
         </div>
 
-        <DataTable
+        <VirtualDataTable
           columns={columns}
           data={contacts}
           isLoading={isLoading}
           onRowClick={(row) => router.push(`/contacts/${row.id}`)}
           rowKey={(row) => row.id}
-          totalLabel={contacts.length > 0 ? `${contacts.length} contact${contacts.length === 1 ? "" : "s"}` : undefined}
+          page={pagination?.page ?? 1}
+          totalPages={pagination?.totalPages ?? 1}
+          total={pagination?.total ?? 0}
+          pageSize={pagination?.pageSize ?? 15}
+          onPageChange={setPage}
           selectable
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
@@ -253,7 +265,7 @@ export function ContactList() {
                 disabled={batchMutation.isPending}
               >
                 <Tag size={14} />
-                Tag selected
+                {t("tagSelected")}
               </Button>
               <Button
                 variant="outline"
@@ -263,17 +275,17 @@ export function ContactList() {
                 className="text-error hover:bg-error/10"
               >
                 <Trash2 size={14} />
-                Delete selected
+                {t("deleteSelected")}
               </Button>
             </div>
           }
           emptyIcon={<Users size={40} strokeWidth={1.2} />}
-          emptyTitle="No contacts yet"
-          emptyDescription="Get started by creating your first contact."
+          emptyTitle={t("noContacts")}
+          emptyDescription={t("getStarted")}
           emptyAction={
             <Button size="sm" onClick={() => setFormOpen(true)}>
               <Plus size={16} />
-              New Contact
+              {t("addContact")}
             </Button>
           }
         />
@@ -297,14 +309,14 @@ export function ContactList() {
       <Dialog open={tagOpen} onOpenChange={setTagOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Tag selected contacts</DialogTitle>
+            <DialogTitle>{t("tagSelectedContacts")}</DialogTitle>
             <DialogDescription>
-              Enter a tag to add to {selectedIds.length} contact(s).
+              {t("enterTagDescription", { count: selectedIds.length })}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
             <Input
-              placeholder="Tag name"
+              placeholder={t("tagName")}
               value={tagValue}
               onChange={(e) => setTagValue(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleBulkTag()}
@@ -313,7 +325,7 @@ export function ContactList() {
               onClick={handleBulkTag}
               disabled={!tagValue.trim() || batchMutation.isPending}
             >
-              Apply tag
+              {t("applyTag")}
             </Button>
           </div>
         </DialogContent>
@@ -337,13 +349,14 @@ function ImportCsvDialog({
   isLoading,
   fileInputRef,
 }: ImportCsvDialogProps) {
+  const t = useTranslations("contacts");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Import Contacts</DialogTitle>
+          <DialogTitle>{t("importContacts")}</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with columns: firstName, lastName, email, phone, title, source, tags. Use | to separate multiple tags.
+            {t("importCsvDescription")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
@@ -360,7 +373,7 @@ function ImportCsvDialog({
             onClick={() => fileInputRef.current?.click()}
             disabled={isLoading}
           >
-            {isLoading ? "Importing..." : "Choose CSV File"}
+            {isLoading ? t("importing") : t("chooseCsvFile")}
           </Button>
         </div>
       </DialogContent>
