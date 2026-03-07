@@ -35,7 +35,6 @@ Contacts, companies, deals, tasks, tickets, automations, and analytics — every
 2. [Technical Overview](#technical-overview)
    - [Tech Stack](#tech-stack)
    - [Architecture](#architecture)
-   - [Clean Architecture & SOLID Principles](#clean-architecture--solid-principles)
    - [Technical Decisions](#technical-decisions)
    - [Engineering Practices](#engineering-practices)
 3. [Product Features](#product-features)
@@ -55,8 +54,7 @@ Most CRMs are bloated, expensive, and lock your data behind proprietary walls. K
 - **Self-hosted & open-source** — Your data stays on your servers. No per-seat pricing, no vendor lock-in, no limits.
 - **Modern stack** — Built with Next.js 15, React 19, and Hono. Fast to use, fast to develop on.
 - **Developer-friendly** — REST API with OpenAPI docs, webhooks, API keys, and a clean codebase you can actually read.
-- **Production-ready** — Security headers, Redis caching, distributed rate limiting, real-time updates, full observability, and comprehensive test coverage.
-- **Enterprise-grade** — i18n, WCAG 2.1 AA accessibility, Kubernetes-ready, CI/CD pipelines, and structured logging.
+- **Solid foundations** — Security headers, Redis caching, rate limiting, real-time updates, i18n, CI/CD pipelines, Kubernetes manifests, and structured logging.
 
 ---
 
@@ -124,35 +122,6 @@ apps/api/src/features/<domain>/
 - **Forms** — React Hook Form + Zod resolver (shared schemas from `@konnekt/validators`)
 
 For detailed architecture documentation, see [`docs/04-architecture.md`](docs/04-architecture.md).
-
-### Clean Architecture & SOLID Principles
-
-The codebase follows Clean Architecture with strict layer separation. Dependencies always point inward — outer layers depend on inner layers, never the reverse.
-
-**Dependency Flow:**
-
-```
-Route (HTTP) → Service (Business Logic) → Repository (Data Access)
-     ↑                                           ↓
-  Zod Schema                                  Database
-```
-
-- **Single Responsibility** — Each layer has exactly one reason to change. A database migration never touches route handlers; an HTTP framework swap never touches business logic.
-- **Open/Closed** — New error types extend `AppError` without modifying the error handler. New entity types plug into the custom fields system without changing existing code. `requireRole(...roles)` supports new roles without touching auth logic.
-- **Liskov Substitution** — All custom errors (`NotFoundError`, `ConflictError`, `ForbiddenError`, `ValidationError`, `UnauthorizedError`) extend `AppError` and are caught uniformly by the global error handler.
-- **Interface Segregation** — Services depend on repository interfaces (object shape), not the full Drizzle client. The `publish()` facade exposes only what services need from amqplib. Frontend hooks expose query/mutation pairs, not raw fetch logic.
-- **Dependency Inversion** — Services receive their repository through factory injection (`createContactService(repo)`), never importing a concrete database module. This allows unit tests to inject mock repositories with zero database dependency.
-
-**Design Patterns Used:**
-
-| Pattern | Where | Purpose |
-|:--------|:------|:--------|
-| Repository | `*.repository.ts` | Encapsulate all data access behind a consistent interface |
-| Factory + DI | `createXService(repo)` | Inject dependencies at composition root, enable testability |
-| Facade | `lib/rabbitmq.ts`, `lib/cache.ts` | Hide infrastructure complexity behind simple function calls |
-| Chain of Responsibility | `app.ts` middleware pipeline | Security → CORS → Logger → Rate Limit → Auth → Handler → Error |
-| Observer / Event-Driven | Service → RabbitMQ → Worker | Loose coupling between business actions and side effects |
-| Composition Root | Route factory functions | Wire all dependencies in one place, keep layers decoupled |
 
 ### Technical Decisions
 
@@ -226,7 +195,7 @@ The architecture is designed to scale horizontally at every layer without code c
 - **Kubernetes-ready** — Deployment manifests with configurable replica counts, readiness/liveness probes (`/api/health`), and resource limits. Kustomize overlays for environment-specific configuration.
 - **Connection pooling** — PostgreSQL connection pool via Drizzle, Redis connection reuse via ioredis, RabbitMQ channel pooling — no connection-per-request overhead.
 
-#### Accessibility (WCAG 2.1 AA)
+#### Accessibility
 
 - **Semantic HTML** — `<nav>`, `<main>`, `<ol>/<li>` breadcrumbs, `role="dialog"`, `role="table"`
 - **ARIA attributes** — `aria-current="page"`, `aria-label`, `aria-sort`, `aria-modal`, `aria-describedby`
@@ -244,11 +213,11 @@ The architecture is designed to scale horizontally at every layer without code c
 
 #### Testing Strategy
 
-| Layer                 | Framework                     | Coverage                                                                                   |
+| Layer                 | Framework                     | Scope                                                                                      |
 | :-------------------- | :---------------------------- | :----------------------------------------------------------------------------------------- |
-| **Unit tests**        | Vitest                        | 13 service tests (API) + 28 component tests (Web) + 19 worker tests                        |
-| **Integration tests** | Vitest + Hono `app.request()` | 56 test cases across contacts, companies, deals, auth                                      |
-| **E2E tests**         | Playwright                    | 7 spec files: auth, contacts, companies, deals, tasks, settings, navigation                |
+| **Unit tests**        | Vitest                        | Service layer (API) + components (Web) + workers                                            |
+| **Integration tests** | Vitest + Hono `app.request()` | Contacts, companies, deals, auth                                                           |
+| **E2E tests**         | Playwright                    | Auth, contacts, companies, deals, tasks, settings, navigation                              |
 | **CI**                | GitHub Actions                | Typecheck → Lint → Unit tests (with coverage) → E2E (with Playwright + service containers) |
 
 #### DevOps & Deployment
@@ -268,7 +237,7 @@ The architecture is designed to scale horizontally at every layer without code c
 
 ### Contact & Company Management
 
-Full-featured contact and company database with custom fields, tags, and smart filtering. Link contacts to companies, track every interaction, and never lose context.
+Contact and company records with custom fields, tags, filtering, and linked activity timelines.
 
 - Rich contact profiles with activity timelines
 - Company records with linked contacts and deals
@@ -278,7 +247,7 @@ Full-featured contact and company database with custom fields, tags, and smart f
 
 ### Deal Pipeline & Kanban
 
-Visual deal management with drag-and-drop Kanban boards. Customize your pipeline stages, track deal values, and forecast revenue.
+Drag-and-drop Kanban boards with customizable pipeline stages and deal value tracking.
 
 - Drag-and-drop Kanban board
 - Customizable pipeline stages with colors and win probability
@@ -289,7 +258,7 @@ Visual deal management with drag-and-drop Kanban boards. Customize your pipeline
 
 ### Task Management
 
-Keep your team aligned with built-in task management. Assign tasks, set priorities, track deadlines, and link tasks to contacts, companies, or deals.
+Task assignment with priorities, deadlines, and links to CRM records.
 
 - Priority levels: Low, Medium, High, Urgent
 - Status workflow: To Do → In Progress → Done
@@ -299,17 +268,16 @@ Keep your team aligned with built-in task management. Assign tasks, set prioriti
 
 ### Ticket System
 
-A lightweight helpdesk built right into your CRM. No need for a separate support tool.
+Ticket tracking with status workflows, priority-based triage, and internal comments.
 
 - Status workflow: Open → In Progress → Waiting → Resolved → Closed
-- Priority-based triage
 - Internal team comments
 - Link tickets to contacts and companies
 - Filter by status, priority, or assignee
 
 ### Automations
 
-Eliminate repetitive work with event-driven automations. Define triggers, set conditions, and let Konnekt handle the rest.
+Event-driven automations with configurable triggers, conditions, and actions.
 
 - **Triggers**: Deal stage changed, Contact created, Ticket created, Task overdue
 - **Conditions**: equals, contains, greater than, is empty, and more
@@ -319,7 +287,7 @@ Eliminate repetitive work with event-driven automations. Define triggers, set co
 
 ### Analytics Dashboard
 
-Real-time insights into your sales and support performance. No external BI tool needed.
+Sales and support analytics with Redis-cached aggregations.
 
 - Pipeline funnel visualization
 - Revenue over time charts (7d / 30d / 90d / 12m)
@@ -327,11 +295,10 @@ Real-time insights into your sales and support performance. No external BI tool 
 - Ticket breakdown by status and priority
 - KPI cards: pipeline value, revenue, contacts, open tasks, overdue tasks, open tickets
 - Upcoming tasks and recent activity widgets
-- Sub-second dashboard loading
 
 ### Search
 
-Instantly find any contact, company, or deal from a single search bar.
+PostgreSQL full-text search across contacts, companies, and deals.
 
 - Relevance-ranked search results
 - Partial match support for incomplete queries
@@ -339,7 +306,7 @@ Instantly find any contact, company, or deal from a single search bar.
 
 ### Command Palette (Cmd+K)
 
-Power-user navigation with a global command palette.
+Global command palette for navigation and actions.
 
 - Quick navigation to any page
 - Action commands (Create Contact, Create Deal, etc.)
@@ -348,7 +315,7 @@ Power-user navigation with a global command palette.
 
 ### Real-Time Updates
 
-Collaborative CRM experience — changes made by teammates appear instantly.
+SSE-based live updates scoped to workspace.
 
 - Live updates when deals, contacts, tasks, or tickets change
 - Workspace-scoped so you only see relevant changes
@@ -356,7 +323,7 @@ Collaborative CRM experience — changes made by teammates appear instantly.
 
 ### Notifications
 
-Never miss an update with the built-in notification system.
+In-app notification center with unread tracking.
 
 - Bell icon with unread count badge
 - Notification types: deal, task, ticket, contact
@@ -365,7 +332,7 @@ Never miss an update with the built-in notification system.
 
 ### Email & Templates
 
-Send emails directly from contact and deal pages. Create reusable templates with dynamic variables.
+Email sending from CRM records with reusable templates and dynamic variables.
 
 - Variable placeholders: `{{contact.name}}`, `{{deal.value}}`, etc.
 - Workspace-level email configuration
@@ -374,7 +341,7 @@ Send emails directly from contact and deal pages. Create reusable templates with
 
 ### File Uploads
 
-Attach files to your CRM records with ease.
+S3-compatible file uploads via MinIO.
 
 - Upload images and documents
 - File type validation and configurable size limits
@@ -382,7 +349,7 @@ Attach files to your CRM records with ease.
 
 ### Webhooks & API
 
-Integrate Konnekt with any tool in your stack.
+REST API with OpenAPI docs, API key auth, and webhook subscriptions.
 
 - REST API with interactive documentation
 - API key authentication
@@ -391,7 +358,7 @@ Integrate Konnekt with any tool in your stack.
 
 ### Workspace & Team
 
-Multi-workspace support with role-based access control.
+Multi-workspace with role-based access control.
 
 - Google login or email/password authentication
 - Roles: Owner, Admin, Member, Viewer
@@ -401,23 +368,22 @@ Multi-workspace support with role-based access control.
 
 ### Multi-Language Support
 
-Use Konnekt in your preferred language.
+English and Turkish with easy extension to new languages.
 
-- English and Turkish out of the box
 - In-app language switcher
+- Locale files with next-intl
 - Easy to add new languages
 
 ### Dark Mode & Theming
 
-Full dark mode support that persists across sessions and respects your OS preference.
+Light, Dark, and System themes with persistent preference.
 
-- Three modes: Light, Dark, System
 - Consistent visual identity across all pages
 - No flash of unstyled content on page load
 
 ### Responsive Design
 
-Works on any device — desktop, tablet, or phone.
+Responsive layout for desktop, tablet, and mobile.
 
 - Collapsible sidebar on desktop, mobile-optimized navigation on small screens
 - Touch-friendly interactions on Kanban boards
@@ -426,7 +392,7 @@ Works on any device — desktop, tablet, or phone.
 
 ### Rich Text Editor
 
-Write formatted notes, comments, and email templates with a block-based editor.
+Tiptap-based block editor for notes, comments, and email templates.
 
 - Headings, bold, italic, lists, blockquotes, code blocks
 - Keyboard shortcuts for all formatting actions
