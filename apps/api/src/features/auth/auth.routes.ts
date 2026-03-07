@@ -246,6 +246,9 @@ export function createAuthRouter(databaseUrl: string) {
   });
   protectedRouter.openapi(meRoute, async (c) => {
     const user = c.get("user");
+    if (process.env.NODE_ENV === "development") {
+      return c.json({ data: user }, 200);
+    }
     const profile = await authService.getProfile(user.id);
     return c.json({ data: profile }, 200);
   });

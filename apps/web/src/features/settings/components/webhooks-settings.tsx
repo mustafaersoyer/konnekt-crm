@@ -31,6 +31,7 @@ const EVENTS = [
 ];
 
 export function WebhooksSettings() {
+  const t = useTranslations("settings");
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data, isLoading } = useWebhooks();
   const createMutation = useCreateWebhook();

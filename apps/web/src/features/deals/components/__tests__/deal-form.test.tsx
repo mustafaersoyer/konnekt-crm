@@ -81,7 +81,7 @@ describe("DealForm", () => {
       expect(defaultProps.onSubmit).toHaveBeenCalledTimes(1);
     });
 
-    const submittedData = defaultProps.onSubmit.mock.calls[0][0];
+    const submittedData = defaultProps.onSubmit.mock.calls[0]![0];
     expect(submittedData).toMatchObject({
       title: "Enterprise deal",
       currency: "EUR",

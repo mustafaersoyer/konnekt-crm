@@ -57,7 +57,7 @@ export function CommandPalette() {
   const navItems: CommandItem[] = [...workspace, ...tracker, ...tools].map(
     (item) => ({
       id: item.href,
-      label: item.label,
+      label: item.labelKey,
       icon: item.icon,
       group: "Navigation",
       shortcut: navShortcuts[item.href],
