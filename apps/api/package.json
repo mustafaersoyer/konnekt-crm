@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.14.0",
-    "@hono/zod-openapi": "^0.19.0",
+    "@hono/zod-openapi": "^1.2.2",
     "@konnekt/config": "workspace:*",
     "@konnekt/db": "workspace:*",
     "@konnekt/types": "workspace:*",
