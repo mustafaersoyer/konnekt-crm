@@ -25,7 +25,7 @@ function createMockRepo(): DealRepository {
 }
 
 const ctx = { workspaceId: "ws-1", userId: "user-1", role: "member" as const };
-const query = { limit: 20, sortBy: "createdAt" as const, sortOrder: "desc" as const };
+const query = { page: 1, pageSize: 20, sortBy: "createdAt" as const, sortOrder: "desc" as const };
 
 describe("DealService", () => {
   let repo: DealRepository;
@@ -39,7 +39,7 @@ describe("DealService", () => {
 
   describe("list", () => {
     it("calls repo.findAll with correct workspaceId", async () => {
-      const result = { data: [], nextCursor: null, hasMore: false };
+      const result = { data: [] as any[], pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 } };
       vi.mocked(repo.findAll).mockResolvedValue(result);
 
       const out = await service.list(ctx, query);
