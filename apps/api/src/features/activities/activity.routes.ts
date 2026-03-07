@@ -3,12 +3,12 @@ import {
   createActivitySchema,
   activityListQuerySchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createActivityRepository } from "./activity.repository";
 import { createActivityService } from "./activity.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const activityResponseSchema = z.object({
   id: z.string().uuid(),

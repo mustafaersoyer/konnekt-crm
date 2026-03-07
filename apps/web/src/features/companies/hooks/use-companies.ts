@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PAGINATION } from "@relate/config";
-import type { CompanyListQuery } from "@relate/validators";
+import { PAGINATION } from "@konnekt/config";
+import type { CompanyListQuery } from "@konnekt/validators";
 import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface CompanyData {

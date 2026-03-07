@@ -1,11 +1,11 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-import { createCompanySchema, updateCompanySchema, companyListQuerySchema, idParamSchema } from "@relate/validators";
+import { createCompanySchema, updateCompanySchema, companyListQuerySchema, idParamSchema } from "@konnekt/validators";
 import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createCompanyRepository } from "./company.repository";
 import { createCompanyService } from "./company.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const companyResponseSchema = z.object({
   id: z.string().uuid(),

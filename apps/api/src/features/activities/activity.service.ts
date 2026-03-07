@@ -1,5 +1,5 @@
-import type { WorkspaceContext } from "@relate/types";
-import type { CreateActivityInput, ActivityListQuery } from "@relate/validators";
+import type { WorkspaceContext } from "@konnekt/types";
+import type { CreateActivityInput, ActivityListQuery } from "@konnekt/validators";
 import { NotFoundError } from "../../lib/errors";
 import type { ActivityRepository } from "./activity.repository";
 

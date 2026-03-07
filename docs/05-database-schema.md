@@ -1,4 +1,4 @@
-# Relate — Database Schema Design
+# Konnekt — Database Schema Design
 
 ## 1. Overview
 

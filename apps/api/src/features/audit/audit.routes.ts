@@ -2,8 +2,8 @@ import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { desc, eq } from "drizzle-orm";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
-import { createDb } from "@relate/db";
-import { auditLogs } from "@relate/db";
+import { createDb } from "@konnekt/db";
+import { auditLogs } from "@konnekt/db";
 
 const auditLogSchema = z.object({
   id: z.string().uuid(),

@@ -1,7 +1,7 @@
 import { and, eq, isNull, ilike, desc, asc, sql } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { tickets, ticketComments } from "@relate/db";
-import type { TicketListQuery, CreateTicketInput, UpdateTicketInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { tickets, ticketComments } from "@konnekt/db";
+import type { TicketListQuery, CreateTicketInput, UpdateTicketInput } from "@konnekt/validators";
 
 export function createTicketRepository(db: Database) {
   return {

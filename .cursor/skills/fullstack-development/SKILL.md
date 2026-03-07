@@ -1,9 +1,9 @@
 ---
-name: relate-fullstack-development
-description: Autonomous fullstack feature development for Relate CRM. Covers end-to-end implementation from shared packages through backend API to frontend UI, including testing, acceptance criteria generation, and self-verification. Use when building any feature, module, page, API endpoint, or making changes across the stack.
+name: konnekt-fullstack-development
+description: Autonomous fullstack feature development for Konnekt. Covers end-to-end implementation from shared packages through backend API to frontend UI, including testing, acceptance criteria generation, and self-verification. Use when building any feature, module, page, API endpoint, or making changes across the stack.
 ---
 
-# Fullstack Feature Development — Relate CRM
+# Fullstack Feature Development — Konnekt
 
 ## Agentic Workflow
 
@@ -170,7 +170,7 @@ Only if new database tables are needed. In `packages/db/src/schema/<domain>.sche
 
 `apps/web/src/features/<domain>/hooks/`
 
-- `use-<domain>s.ts` — list query: use `useInfiniteQuery` with cursor-based pagination. Pass `limit` from `@relate/config` PAGINATION, `cursor` from `pageParam`. Flatten pages for components.
+- `use-<domain>s.ts` — list query: use `useInfiniteQuery` with cursor-based pagination. Pass `limit` from `@konnekt/config` PAGINATION, `cursor` from `pageParam`. Flatten pages for components.
 - `use-<domain>.ts` — single item query
 - `use-<domain>-mutations.ts` — create/update/delete mutations with cache invalidation and toast feedback
 

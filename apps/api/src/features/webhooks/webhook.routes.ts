@@ -3,12 +3,12 @@ import {
   createWebhookSchema,
   updateWebhookSchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createWebhookRepository } from "./webhook.repository";
 import { createWebhookService } from "./webhook.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const webhookResponseSchema = z.object({
   id: z.string().uuid(),

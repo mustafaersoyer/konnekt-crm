@@ -12,13 +12,13 @@ const envSchema = z.object({
 
   REDIS_URL: z.string().default("redis://localhost:6379"),
 
-  RABBITMQ_URL: z.string().default("amqp://relate:relate@localhost:5672"),
+  RABBITMQ_URL: z.string().default("amqp://konnekt:konnekt@localhost:5672"),
 
   MINIO_ENDPOINT: z.string().default("localhost"),
   MINIO_PORT: z.coerce.number().default(9000),
   MINIO_ACCESS_KEY: z.string().default("minioadmin"),
   MINIO_SECRET_KEY: z.string().default("minioadmin"),
-  MINIO_BUCKET: z.string().default("relate-uploads"),
+  MINIO_BUCKET: z.string().default("konnekt-uploads"),
 
   AUTH_SECRET: z.string().min(1),
   AUTH_URL: z.string().url().default("http://localhost:3000"),
@@ -27,7 +27,7 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_USER: z.string().default(""),
   SMTP_PASS: z.string().default(""),
-  SMTP_FROM: z.string().default("noreply@relate.dev"),
+  SMTP_FROM: z.string().default("noreply@konnekt.dev"),
 
   LOG_LEVEL: z
     .enum(["trace", "debug", "info", "warn", "error", "fatal"])

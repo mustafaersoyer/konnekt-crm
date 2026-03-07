@@ -1,5 +1,5 @@
-import type { WorkspaceContext } from "@relate/types";
-import type { CreateCompanyInput, UpdateCompanyInput, CompanyListQuery } from "@relate/validators";
+import type { WorkspaceContext } from "@konnekt/types";
+import type { CreateCompanyInput, UpdateCompanyInput, CompanyListQuery } from "@konnekt/validators";
 import { NotFoundError, ConflictError } from "../../lib/errors";
 import type { CompanyRepository } from "./company.repository";
 

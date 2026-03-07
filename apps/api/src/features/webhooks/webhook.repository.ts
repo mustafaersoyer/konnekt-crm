@@ -1,10 +1,10 @@
 import { and, desc, eq } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { webhooks, webhookDeliveries } from "@relate/db";
+import type { Database } from "@konnekt/db";
+import { webhooks, webhookDeliveries } from "@konnekt/db";
 import type {
   CreateWebhookInput,
   UpdateWebhookInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 
 export function createWebhookRepository(db: Database) {
   return {

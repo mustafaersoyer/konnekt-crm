@@ -1,10 +1,10 @@
 ---
-description: Relate CRM backend conventions — Hono, feature-based architecture, Drizzle, workspace-scoped multi-tenancy
+description: Konnekt backend conventions — Hono, feature-based architecture, Drizzle, workspace-scoped multi-tenancy
 globs: apps/api/**/*.ts
 alwaysApply: false
 ---
 
-# Backend Rules — Relate CRM
+# Backend Rules — Konnekt
 
 ## Architecture
 
@@ -99,10 +99,10 @@ const listContactsRoute = createRoute({
 
 ## Validation
 
-- All input validated via Zod schemas from `@relate/validators`.
+- All input validated via Zod schemas from `@konnekt/validators`.
 - Route-level validation via `@hono/zod-openapi` (automatic 422 on invalid input).
 - Service-level validation for business rules (e.g., "can't move deal to Won without a value").
-- Never define Zod schemas inline in routes — import from `@relate/validators`.
+- Never define Zod schemas inline in routes — import from `@konnekt/validators`.
 
 ## Async Jobs
 
@@ -122,10 +122,10 @@ await rabbitmq.publish("automation.exchange", "deal.stage_changed", {
 
 ## Shared Packages
 
-- `@relate/db` → Drizzle schema, client, migrations. Import schema types from here.
-- `@relate/validators` → Zod schemas. Route and service validation uses these.
-- `@relate/types` → Shared TypeScript types.
-- `@relate/config` → Env parsing, constants.
+- `@konnekt/db` → Drizzle schema, client, migrations. Import schema types from here.
+- `@konnekt/validators` → Zod schemas. Route and service validation uses these.
+- `@konnekt/types` → Shared TypeScript types.
+- `@konnekt/config` → Env parsing, constants.
 
 ## Naming
 
@@ -224,7 +224,7 @@ const deals = await dealRepository.findAllWithContacts(workspaceId, filters);
 - Design services to be composable. A service method should do one thing well.
 - Use the event system (RabbitMQ) for cross-feature side effects. This keeps features decoupled and makes it easy to add new reactions to existing events.
 - Custom fields are stored as JSONB — never create new database columns for tenant-specific data.
-- Configuration should be environment-driven (`@relate/config`). No hardcoded URLs, credentials, or feature flags.
+- Configuration should be environment-driven (`@konnekt/config`). No hardcoded URLs, credentials, or feature flags.
 - Repository methods should accept filter objects, not individual parameters. This makes adding new filters backward-compatible.
 
 ```typescript

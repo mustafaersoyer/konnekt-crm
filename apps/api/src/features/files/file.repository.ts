@@ -1,7 +1,7 @@
 import { getMinioClient, ensureBucket, getPresignedDownloadUrl } from "../../lib/minio";
 
 function getBucket(): string {
-  return process.env.MINIO_BUCKET ?? "relate-uploads";
+  return process.env.MINIO_BUCKET ?? "konnekt-uploads";
 }
 
 export function createFileRepository() {

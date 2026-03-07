@@ -1,4 +1,4 @@
-import { CACHE_TTL } from "@relate/config";
+import { CACHE_TTL } from "@konnekt/config";
 import { cacheGet, cacheSet, buildCacheKey } from "../../lib/cache";
 import type { AnalyticsRepository } from "./analytics.repository";
 

@@ -1,8 +1,8 @@
-# Relate — API Design Document
+# Konnekt — API Design Document
 
 ## 1. Overview
 
-Relate exposes a single unified REST API built with **Hono** and `@hono/zod-openapi`:
+Konnekt exposes a single unified REST API built with **Hono** and `@hono/zod-openapi`:
 
 | Consumer | Auth | Access Method |
 |----------|------|---------------|
@@ -34,10 +34,10 @@ One API, two auth methods, no code duplication.
 
 ```
 GET /api/v1/contacts
-X-API-Key: rel_live_a1b2c3d4e5f6...
+X-API-Key: knk_live_a1b2c3d4e5f6...
 ```
 
-- Keys prefixed with `rel_live_` (production) or `rel_test_` (sandbox)
+- Keys prefixed with `knk_live_` (production) or `knk_test_` (sandbox)
 - Keys are hashed (SHA-256) before storage
 - Only the prefix is stored in plain text for identification
 - Scopes: `read`, `write`, `admin`
@@ -89,7 +89,7 @@ X-API-Key: rel_live_a1b2c3d4e5f6...
 
 ```json
 {
-  "type": "https://relate.dev/errors/validation",
+  "type": "https://konnekt.dev/errors/validation",
   "title": "Validation Error",
   "status": 422,
   "detail": "The request body contains invalid fields.",
@@ -365,7 +365,7 @@ ticket.created     ticket.resolved    ticket.closed
 
 Webhook signature verification:
 ```
-X-Relate-Signature: sha256=a1b2c3d4...
+X-Konnekt-Signature: sha256=a1b2c3d4...
 ```
 
 ---

@@ -1,4 +1,4 @@
-export const APP_NAME = "Relate";
+export const APP_NAME = "Konnekt";
 
 export const PAGINATION = {
   DEFAULT_PAGE_SIZE: 15,

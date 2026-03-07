@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { emailTemplates, emailLogs } from "@relate/db";
+import type { Database } from "@konnekt/db";
+import { emailTemplates, emailLogs } from "@konnekt/db";
 import type {
   CreateEmailTemplateInput,
   UpdateEmailTemplateInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 
 export function createEmailRepository(db: Database) {
   return {

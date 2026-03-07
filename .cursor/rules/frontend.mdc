@@ -1,10 +1,10 @@
 ---
-description: Relate CRM frontend conventions — Next.js, feature-based architecture, React patterns, Hono RPC client
+description: Konnekt frontend conventions — Next.js, feature-based architecture, React patterns, Hono RPC client
 globs: apps/web/**/*.{ts,tsx}
 alwaysApply: false
 ---
 
-# Frontend Rules — Relate CRM
+# Frontend Rules — Konnekt
 
 ## Architecture
 
@@ -86,7 +86,7 @@ export function ContactList({ filters, onSelect }: ContactListProps) { }
 
 - **Server state** → React Query (via feature hooks). This is the primary state source.
 - **UI state** → Zustand. Only for client-only concerns (sidebar open, theme, command palette).
-- **Form state** → React Hook Form + Zod resolver. Validators come from `@relate/validators`.
+- **Form state** → React Hook Form + Zod resolver. Validators come from `@konnekt/validators`.
 - Never duplicate server state in Zustand. If it comes from the API, it lives in React Query cache.
 
 ## Design System
@@ -102,9 +102,9 @@ export function ContactList({ filters, onSelect }: ContactListProps) { }
 
 ## Shared Packages
 
-- `@relate/validators` → Zod schemas (import for forms, never redefine)
-- `@relate/types` → Shared TypeScript types
-- `@relate/config` → Env parsing, constants
+- `@konnekt/validators` → Zod schemas (import for forms, never redefine)
+- `@konnekt/types` → Shared TypeScript types
+- `@konnekt/config` → Env parsing, constants
 
 ## Error Handling
 
@@ -119,7 +119,7 @@ export function ContactList({ filters, onSelect }: ContactListProps) { }
 - Prefer composition over inheritance. Prefer hooks over HOCs.
 - No `any` type — ever. Use `unknown` and narrow with type guards if needed.
 - No `@ts-ignore` or `@ts-expect-error` — fix the root cause.
-- No magic numbers or strings — use constants from `@relate/config` or local enums.
+- No magic numbers or strings — use constants from `@konnekt/config` or local enums.
 - Extract repeated logic into hooks or utilities. DRY, but not at the cost of readability.
 - Meaningful variable/function names. Code should read like prose — comments should be unnecessary for understanding *what* the code does. Only comment *why* when the reason isn't obvious.
 - Prefer early returns over nested conditionals.
@@ -150,7 +150,7 @@ All list endpoints return cursor-based pagination (`nextCursor`, `hasMore`). Fro
 - Flatten pages: `data?.pages.flatMap((p) => p.data) ?? []`.
 - DataTable: pass `hasMore`, `onLoadMore`, `isLoadingMore` when the list supports pagination.
 - Show "Load more" button at table footer when `hasNextPage` is true.
-- Page size from `@relate/config` `PAGINATION.DEFAULT_PAGE_SIZE` (50).
+- Page size from `@konnekt/config` `PAGINATION.DEFAULT_PAGE_SIZE` (50).
 
 ## Performance & Scalability
 

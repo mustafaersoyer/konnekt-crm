@@ -1,5 +1,5 @@
-import type { WorkspaceContext } from "@relate/types";
-import type { CreateCustomFieldInput, UpdateCustomFieldInput } from "@relate/validators";
+import type { WorkspaceContext } from "@konnekt/types";
+import type { CreateCustomFieldInput, UpdateCustomFieldInput } from "@konnekt/validators";
 import { NotFoundError } from "../../lib/errors";
 import type { CustomFieldRepository } from "./custom-field.repository";
 

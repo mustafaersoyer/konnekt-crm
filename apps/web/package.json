@@ -1,5 +1,5 @@
 {
-  "name": "@relate/web",
+  "name": "@konnekt/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,11 +13,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^5.2.2",
-    "@relate/api": "workspace:*",
-    "@relate/config": "workspace:*",
-    "@relate/types": "workspace:*",
-    "@relate/validators": "workspace:*",
+    "@konnekt/api": "workspace:*",
+    "@konnekt/config": "workspace:*",
+    "@konnekt/types": "workspace:*",
+    "@konnekt/validators": "workspace:*",
     "@tanstack/react-query": "^5.66.0",
     "@tanstack/react-virtual": "^3.13.21",
     "@tiptap/extension-placeholder": "^3.20.1",

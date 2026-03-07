@@ -1,28 +1,28 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: relate-web
-  namespace: relate
+  name: konnekt-web
+  namespace: konnekt
   labels:
-    app: relate-web
+    app: konnekt-web
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: relate-web
+      app: konnekt-web
   template:
     metadata:
       labels:
-        app: relate-web
+        app: konnekt-web
     spec:
       containers:
         - name: web
-          image: relate-web:latest
+          image: konnekt-web:latest
           ports:
             - containerPort: 3000
           envFrom:
             - configMapRef:
-                name: relate-config
+                name: konnekt-config
           resources:
             requests:
               memory: "128Mi"

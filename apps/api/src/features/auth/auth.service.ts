@@ -5,7 +5,7 @@ import type {
   LoginInput,
   ResetPasswordInput,
   ChangePasswordInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");

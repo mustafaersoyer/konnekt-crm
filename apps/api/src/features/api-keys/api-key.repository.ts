@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { apiKeys } from "@relate/db";
-import type { CreateApiKeyInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { apiKeys } from "@konnekt/db";
+import type { CreateApiKeyInput } from "@konnekt/validators";
 
 export function createApiKeyRepository(db: Database) {
   return {

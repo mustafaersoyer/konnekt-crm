@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { CreateWebhookInput } from "@relate/validators";
+import type { CreateWebhookInput } from "@konnekt/validators";
 import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useCreateWebhook() {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { inviteMemberSchema, type InviteMemberInput } from "@relate/validators";
+import { inviteMemberSchema, type InviteMemberInput } from "@konnekt/validators";
 import { Users, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

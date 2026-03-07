@@ -3,7 +3,7 @@ import pino from "pino";
 import {
   RABBITMQ_EXCHANGES,
   RABBITMQ_QUEUES,
-} from "@relate/config";
+} from "@konnekt/config";
 import { registerConsumer } from "./lib/consumer";
 import { EmailJobHandler } from "./jobs/email.job";
 import { WebhookJobHandler } from "./jobs/webhook.job";
@@ -62,9 +62,9 @@ async function registerConsumers(ch: Channel): Promise<void> {
 }
 
 async function start(): Promise<void> {
-  const url = process.env.RABBITMQ_URL ?? "amqp://relate:relate@localhost:5672";
+  const url = process.env.RABBITMQ_URL ?? "amqp://konnekt:konnekt@localhost:5672";
 
-  logger.info("Relate Worker starting...");
+  logger.info("Konnekt Worker starting...");
 
   connection = await amqplib.connect(url);
   channel = await connection.createChannel();
@@ -82,7 +82,7 @@ async function start(): Promise<void> {
   await setupTopology(channel);
   await registerConsumers(channel);
 
-  logger.info("Relate Worker is ready and consuming messages");
+  logger.info("Konnekt Worker is ready and consuming messages");
 }
 
 async function shutdown(signal: string): Promise<void> {

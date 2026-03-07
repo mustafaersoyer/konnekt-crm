@@ -59,7 +59,7 @@ test.describe("Register Page", () => {
     await page.goto("/register");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.getByText("Get started with Relate CRM")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Get started with Konnekt")).toBeVisible({ timeout: 15000 });
   });
 });
 

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { users, sessions } from "@relate/db";
+import type { Database } from "@konnekt/db";
+import { users, sessions } from "@konnekt/db";
 
 export interface CreateUserData {
   name: string;

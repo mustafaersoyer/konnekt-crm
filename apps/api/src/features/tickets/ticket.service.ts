@@ -1,5 +1,5 @@
-import type { WorkspaceContext } from "@relate/types";
-import type { CreateTicketInput, UpdateTicketInput, TicketListQuery } from "@relate/validators";
+import type { WorkspaceContext } from "@konnekt/types";
+import type { CreateTicketInput, UpdateTicketInput, TicketListQuery } from "@konnekt/validators";
 import { NotFoundError } from "../../lib/errors";
 import type { TicketRepository } from "./ticket.repository";
 

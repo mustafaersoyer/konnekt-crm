@@ -5,7 +5,7 @@ import {
   moveDealSchema,
   dealListQuerySchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import {
   workspaceContext,
@@ -13,7 +13,7 @@ import {
 } from "../../middleware/workspace-context";
 import { createDealRepository } from "./deal.repository";
 import { createDealService } from "./deal.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const dealResponseSchema = z.object({

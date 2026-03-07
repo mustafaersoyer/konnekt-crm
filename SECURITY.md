@@ -8,13 +8,13 @@
 
 ## Reporting a Vulnerability
 
-We take security seriously. If you discover a security vulnerability in Relate, please report it responsibly.
+We take security seriously. If you discover a security vulnerability in Konnekt, please report it responsibly.
 
 ### How to Report
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Instead, please email us at: **security@relate.dev**
+Instead, please email us at: **security@konnekt.dev**
 
 Include the following in your report:
 
@@ -52,7 +52,7 @@ The following are out of scope:
 
 ## Security Best Practices
 
-When contributing to Relate, please follow these practices:
+When contributing to Konnekt, please follow these practices:
 
 - **Never commit secrets** — Use environment variables for all credentials.
 - **Validate all input** — Use Zod schemas at every layer.

@@ -1,7 +1,7 @@
 import { and, eq, isNull, ilike, or, desc, asc, sql } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { companies } from "@relate/db";
-import type { CompanyListQuery, CreateCompanyInput, UpdateCompanyInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { companies } from "@konnekt/db";
+import type { CompanyListQuery, CreateCompanyInput, UpdateCompanyInput } from "@konnekt/validators";
 
 export function createCompanyRepository(db: Database) {
   return {

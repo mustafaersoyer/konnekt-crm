@@ -48,9 +48,9 @@ export class WebhookJobHandler implements JobHandler<WebhookJobData> {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-Relate-Event": data.event,
-            "X-Relate-Signature": signature,
-            "X-Relate-Delivery": deliveryId,
+            "X-Konnekt-Event": data.event,
+            "X-Konnekt-Signature": signature,
+            "X-Konnekt-Delivery": deliveryId,
           },
           body,
           signal: controller.signal,

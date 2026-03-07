@@ -4,12 +4,12 @@ import {
   updateContactSchema,
   contactListQuerySchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createContactRepository } from "./contact.repository";
 import { createContactService } from "./contact.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const contactResponseSchema = z.object({

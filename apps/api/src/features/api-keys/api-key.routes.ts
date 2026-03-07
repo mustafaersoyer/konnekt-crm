@@ -1,10 +1,10 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-import { createApiKeySchema, idParamSchema } from "@relate/validators";
+import { createApiKeySchema, idParamSchema } from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createApiKeyRepository } from "./api-key.repository";
 import { createApiKeyService } from "./api-key.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const apiKeyResponseSchema = z.object({
   id: z.string().uuid(),

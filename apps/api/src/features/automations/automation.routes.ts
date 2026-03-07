@@ -4,12 +4,12 @@ import {
   updateAutomationSchema,
   evaluateAutomationSchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createAutomationRepository } from "./automation.repository";
 import { createAutomationService } from "./automation.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const automationResponseSchema = z.object({
   id: z.string().uuid(),

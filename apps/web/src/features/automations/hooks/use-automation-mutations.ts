@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import type {
   CreateAutomationInput,
   UpdateAutomationInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 function getHeaders() {

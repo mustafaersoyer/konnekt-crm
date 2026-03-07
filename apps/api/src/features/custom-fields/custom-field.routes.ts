@@ -3,12 +3,12 @@ import {
   createCustomFieldSchema,
   updateCustomFieldSchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createCustomFieldRepository } from "./custom-field.repository";
 import { createCustomFieldService } from "./custom-field.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const customFieldResponseSchema = z.object({
   id: z.string().uuid(),

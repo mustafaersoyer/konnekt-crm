@@ -9,7 +9,7 @@ COPY packages/config/package.json ./packages/config/
 COPY packages/db/package.json ./packages/db/
 COPY packages/types/package.json ./packages/types/
 COPY packages/validators/package.json ./packages/validators/
-RUN pnpm install --frozen-lockfile --filter @relate/api...
+RUN pnpm install --frozen-lockfile --filter @konnekt/api...
 
 FROM base AS builder
 WORKDIR /app
@@ -17,7 +17,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=deps /app/packages/ ./packages/
 COPY . .
-RUN pnpm --filter @relate/api build
+RUN pnpm --filter @konnekt/api build
 
 FROM base AS runner
 WORKDIR /app

@@ -1,8 +1,8 @@
-import type { WorkspaceContext } from "@relate/types";
+import type { WorkspaceContext } from "@konnekt/types";
 import type {
   CreateAutomationInput,
   UpdateAutomationInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { NotFoundError } from "../../lib/errors";
 import type { AutomationRepository } from "./automation.repository";
 

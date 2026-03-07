@@ -1,8 +1,8 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { and, eq } from "drizzle-orm";
 import { ForbiddenError, UnauthorizedError } from "../lib/errors";
-import type { WorkspaceContext } from "@relate/types";
-import { createDb, workspaceMembers } from "@relate/db";
+import type { WorkspaceContext } from "@konnekt/types";
+import { createDb, workspaceMembers } from "@konnekt/db";
 
 declare module "hono" {
   interface ContextVariableMap {

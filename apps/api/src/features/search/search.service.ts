@@ -1,4 +1,4 @@
-import type { WorkspaceContext } from "@relate/types";
+import type { WorkspaceContext } from "@konnekt/types";
 import { getRedis } from "../../lib/redis";
 import { logger } from "../../lib/logger";
 import type { SearchRepository, SearchResultRow } from "./search.repository";

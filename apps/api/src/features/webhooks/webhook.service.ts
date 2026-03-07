@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import type { WorkspaceContext } from "@relate/types";
+import type { WorkspaceContext } from "@konnekt/types";
 import type {
   CreateWebhookInput,
   UpdateWebhookInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { NotFoundError } from "../../lib/errors";
 import type { WebhookRepository } from "./webhook.repository";
 

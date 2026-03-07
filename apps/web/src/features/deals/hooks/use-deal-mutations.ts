@@ -6,7 +6,7 @@ import type {
   CreateDealInput,
   UpdateDealInput,
   MoveDealInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 function invalidateDeals(queryClient: ReturnType<typeof useQueryClient>) {

@@ -1,7 +1,7 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 import { createAnalyticsRepository } from "./analytics.repository";
 import { createAnalyticsService } from "./analytics.service";
 

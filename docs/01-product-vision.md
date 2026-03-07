@@ -1,10 +1,10 @@
-# Relate — Product Vision & Overview
+# Konnekt — Product Vision & Overview
 
 ## 1. Executive Summary
 
-Relate is an open-source, self-hosted customer relationship management platform designed as a modern alternative to HubSpot and Salesforce for small-to-medium businesses and startups.
+Konnekt is an open-source, self-hosted customer relationship management platform designed as a modern alternative to HubSpot and Salesforce for small-to-medium businesses and startups.
 
-Built with a TypeScript-first stack, Relate provides contact management, deal pipelines, task tracking, a lightweight ticketing system, email integration, automations, and analytics — all within a single, beautifully designed application.
+Built with a TypeScript-first stack, Konnekt provides contact management, deal pipelines, task tracking, a lightweight ticketing system, email integration, automations, and analytics — all within a single, beautifully designed application.
 
 ## 2. Problem Statement
 
@@ -22,7 +22,7 @@ Small and medium-sized businesses face a painful choice when it comes to CRM:
 
 ## 3. Solution
 
-Relate fills this gap by providing:
+Konnekt fills this gap by providing:
 
 - **Modern UI/UX** — Clean, fast, keyboard-driven interface inspired by Linear and Notion
 - **All-in-one** — Contacts, deals, tasks, tickets, email, automations, analytics in one app
@@ -48,7 +48,7 @@ Relate fills this gap by providing:
 
 ## 6. Key Differentiators
 
-| Feature | Relate | HubSpot Free | Salesforce | Twenty |
+| Feature | Konnekt | HubSpot Free | Salesforce | Twenty |
 |---------|---------|-------------|------------|--------|
 | Open source | ✅ | ❌ | ❌ | ✅ |
 | Self-hosted | ✅ | ❌ | ❌ | ✅ |
@@ -65,7 +65,7 @@ Relate fills this gap by providing:
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                     Relate                         │
+│                    Konnekt                         │
 │                                                     │
 │  📇 Contacts & Companies    Core contact management │
 │  💰 Deals & Pipeline        Visual sales pipeline   │
@@ -104,20 +104,20 @@ Relate fills this gap by providing:
                         │
   Closed ────────────────┼──────────────── Open Source
                         │
-              Pipedrive ● │  ● Relate (target position)
+              Pipedrive ● │  ● Konnekt (target position)
                         │
            Zoho CRM  ●  │  ● Twenty
                         │
                     Lightweight
 ```
 
-Relate targets the sweet spot: **feature-rich enough to replace HubSpot's free tier, lightweight enough to self-host, open-source and modern.**
+Konnekt targets the sweet spot: **feature-rich enough to replace HubSpot's free tier, lightweight enough to self-host, open-source and modern.**
 
 ## 10. Naming & Branding
 
-- **Name**: Relate (working title — subject to change)
+- **Name**: Konnekt
 - **Tagline**: "Open-source CRM for modern teams"
 - **License**: MIT
-- **Repository**: github.com/[username]/relate
-- **Documentation**: docs.relate.dev (planned)
-- **Demo**: demo.relate.dev (planned)
+- **Repository**: github.com/[username]/konnekt
+- **Documentation**: docs.konnekt.dev (planned)
+- **Demo**: demo.konnekt.dev (planned)

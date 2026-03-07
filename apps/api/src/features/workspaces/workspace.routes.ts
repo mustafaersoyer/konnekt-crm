@@ -3,13 +3,13 @@ import {
   createWorkspaceSchema,
   updateWorkspaceSchema,
   inviteMemberSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { ForbiddenError } from "../../lib/errors";
 import { createWorkspaceRepository } from "./workspace.repository";
 import { createWorkspaceService } from "./workspace.service";
 import { createAuthRepository } from "../auth/auth.repository";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const idParamSchema = z.object({ id: z.string().uuid() });
 const memberIdParamSchema = z.object({

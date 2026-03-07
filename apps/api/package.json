@@ -1,5 +1,5 @@
 {
-  "name": "@relate/api",
+  "name": "@konnekt/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,10 +26,10 @@
   "dependencies": {
     "@hono/node-server": "^1.14.0",
     "@hono/zod-openapi": "^0.19.0",
-    "@relate/config": "workspace:*",
-    "@relate/db": "workspace:*",
-    "@relate/types": "workspace:*",
-    "@relate/validators": "workspace:*",
+    "@konnekt/config": "workspace:*",
+    "@konnekt/db": "workspace:*",
+    "@konnekt/types": "workspace:*",
+    "@konnekt/validators": "workspace:*",
     "@scalar/hono-api-reference": "^0.5.0",
     "amqplib": "^0.10.0",
     "drizzle-orm": "^0.41.0",

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { workspaces, workspaceMembers } from "@relate/db";
+import type { Database } from "@konnekt/db";
+import { workspaces, workspaceMembers } from "@konnekt/db";
 
 type MemberRole = "owner" | "admin" | "member" | "viewer";
 

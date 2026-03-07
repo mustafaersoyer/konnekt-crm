@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import { RATE_LIMIT } from "@relate/config";
+import { RATE_LIMIT } from "@konnekt/config";
 import { AppError } from "../lib/errors";
 import { getRedis } from "../lib/redis";
 import { logger } from "../lib/logger";
@@ -17,7 +17,7 @@ export function rateLimit(
       c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ??
       c.req.header("x-real-ip") ??
       "unknown";
-    const key = `relate:ratelimit:${keyPrefix}:${ip}`;
+    const key = `konnekt:ratelimit:${keyPrefix}:${ip}`;
     const now = Date.now();
     const windowStart = now - windowMs;
 

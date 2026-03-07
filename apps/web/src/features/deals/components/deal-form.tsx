@@ -4,7 +4,7 @@ import { useForm, type FieldValues } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { createDealSchema } from "@relate/validators";
+import { createDealSchema } from "@konnekt/validators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

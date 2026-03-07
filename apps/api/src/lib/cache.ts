@@ -1,5 +1,5 @@
 import { getRedis } from "./redis";
-import { CACHE_TTL } from "@relate/config";
+import { CACHE_TTL } from "@konnekt/config";
 
 export async function cacheGet<T>(key: string): Promise<T | null> {
   const redis = getRedis();
@@ -31,5 +31,5 @@ export async function cacheDeletePattern(pattern: string): Promise<void> {
 }
 
 export function buildCacheKey(...parts: string[]): string {
-  return `relate:${parts.join(":")}`;
+  return `konnekt:${parts.join(":")}`;
 }

@@ -20,8 +20,8 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Relate CRM",
-    template: "%s | Relate CRM",
+    default: "Konnekt",
+    template: "%s | Konnekt",
   },
   description:
     "The open-source CRM built for modern teams. Contacts, companies, deals, tasks, tickets, automations, and analytics.",
@@ -34,18 +34,18 @@ export const metadata: Metadata = {
     "pipeline",
     "self-hosted",
   ],
-  authors: [{ name: "Relate" }],
+  authors: [{ name: "Konnekt" }],
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "Relate CRM",
-    title: "Relate CRM — The Open-Source CRM Built for Modern Teams",
+    siteName: "Konnekt",
+    title: "Konnekt — The Open-Source CRM Built for Modern Teams",
     description:
       "Contacts, companies, deals, tasks, tickets, automations, and analytics — everything your team needs.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Relate CRM",
+    title: "Konnekt",
     description: "The open-source CRM built for modern teams.",
   },
   robots: {

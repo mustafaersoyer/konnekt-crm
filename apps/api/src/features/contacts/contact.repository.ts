@@ -1,7 +1,7 @@
 import { and, eq, isNull, ilike, or, sql, desc, asc, inArray } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { contacts } from "@relate/db";
-import type { ContactListQuery, CreateContactInput, UpdateContactInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { contacts } from "@konnekt/db";
+import type { ContactListQuery, CreateContactInput, UpdateContactInput } from "@konnekt/validators";
 
 export interface ContactRow {
   id: string;

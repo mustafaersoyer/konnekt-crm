@@ -12,7 +12,7 @@ export default function AuthLayout({
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-white">
             N
           </div>
-          <span className="text-[13px] font-semibold text-text-primary">Relate CRM</span>
+          <span className="text-[13px] font-semibold text-text-primary">Konnekt</span>
         </div>
 
         {/* Center text */}
@@ -27,7 +27,7 @@ export default function AuthLayout({
         </div>
 
         <p className="text-[11px] text-text-tertiary">
-          &copy; {new Date().getFullYear()} Relate CRM
+          &copy; {new Date().getFullYear()} Konnekt
         </p>
       </div>
 

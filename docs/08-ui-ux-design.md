@@ -1,8 +1,8 @@
-# Relate — UI/UX Design System
+# Konnekt — UI/UX Design System
 
 ## 1. Design Philosophy
 
-Relate follows a **"Warm Premium"** design direction — combining the human warmth of modern CRM tools like Attio and Folk with the polished, premium quality of Stripe and Vercel dashboards.
+Konnekt follows a **"Warm Premium"** design direction — combining the human warmth of modern CRM tools like Attio and Folk with the polished, premium quality of Stripe and Vercel dashboards.
 
 ### Core Principles
 
@@ -683,7 +683,7 @@ Lucide React — consistent stroke-based icons, tree-shakeable, MIT licensed.
 
 ## 15. Enhanced Aesthetics — Premium Polish Guidelines
 
-Relate aims for "premium SaaS" feel — not a generic admin panel. Every pixel should feel intentional.
+Konnekt aims for "premium SaaS" feel — not a generic admin panel. Every pixel should feel intentional.
 
 ### 15.1 Gradient & Glow Accents
 

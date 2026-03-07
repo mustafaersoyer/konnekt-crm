@@ -1,20 +1,20 @@
 {
-  "name": "relate",
+  "name": "konnekt",
   "private": true,
   "license": "AGPL-3.0",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "dev:web": "turbo run dev --filter=@relate/web",
-    "dev:api": "turbo run dev --filter=@relate/api",
+    "dev:web": "turbo run dev --filter=@konnekt/web",
+    "dev:api": "turbo run dev --filter=@konnekt/api",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "playwright test",
-    "db:generate": "pnpm --filter @relate/db generate",
-    "db:migrate": "pnpm --filter @relate/db migrate",
-    "db:push": "pnpm --filter @relate/db push",
-    "db:studio": "pnpm --filter @relate/db studio",
+    "db:generate": "pnpm --filter @konnekt/db generate",
+    "db:migrate": "pnpm --filter @konnekt/db migrate",
+    "db:push": "pnpm --filter @konnekt/db push",
+    "db:studio": "pnpm --filter @konnekt/db studio",
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {

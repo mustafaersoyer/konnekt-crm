@@ -4,7 +4,7 @@ import type {
   CreateWorkspaceInput,
   UpdateWorkspaceInput,
   InviteMemberInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 
 type MemberRole = "owner" | "admin" | "member" | "viewer";
 

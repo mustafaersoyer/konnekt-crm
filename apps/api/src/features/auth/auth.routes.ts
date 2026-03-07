@@ -7,13 +7,13 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth, AUTH_COOKIE_NAME } from "../../middleware/auth";
 import { createAuthRepository } from "./auth.repository";
 import { createAuthService } from "./auth.service";
 import { createWorkspaceRepository } from "../workspaces/workspace.repository";
 import { createWorkspaceService } from "../workspaces/workspace.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
 

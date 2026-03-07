@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { InviteMemberInput } from "@relate/validators";
+import type { InviteMemberInput } from "@konnekt/validators";
 import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 export function useInviteMember(workspaceId: string | undefined) {

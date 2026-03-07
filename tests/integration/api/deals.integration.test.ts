@@ -73,7 +73,7 @@ const { mockRepo } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@relate/db", () => ({
+vi.mock("@konnekt/db", () => ({
   createDb: vi.fn(() => ({})),
   users: {},
   sessions: {},

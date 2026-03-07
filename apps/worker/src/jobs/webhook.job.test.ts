@@ -54,7 +54,7 @@ describe("WebhookJobHandler", () => {
         method: "POST",
         headers: expect.objectContaining({
           "Content-Type": "application/json",
-          "X-Relate-Event": baseData.event,
+          "X-Konnekt-Event": baseData.event,
         }),
       }),
     );
@@ -65,7 +65,7 @@ describe("WebhookJobHandler", () => {
 
     const callArgs = mockFetch.mock.calls[0];
     const body = callArgs[1].body as string;
-    const sentSignature = callArgs[1].headers["X-Relate-Signature"];
+    const sentSignature = callArgs[1].headers["X-Konnekt-Signature"];
 
     const expectedSignature = createHmac("sha256", baseData.secret)
       .update(body)

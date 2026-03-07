@@ -1,5 +1,5 @@
-import type { WorkspaceContext } from "@relate/types";
-import type { CreateContactInput, UpdateContactInput, ContactListQuery } from "@relate/validators";
+import type { WorkspaceContext } from "@konnekt/types";
+import type { CreateContactInput, UpdateContactInput, ContactListQuery } from "@konnekt/validators";
 import { NotFoundError, ConflictError } from "../../lib/errors";
 import type { ContactRepository } from "./contact.repository";
 

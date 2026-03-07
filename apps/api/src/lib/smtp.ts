@@ -22,7 +22,7 @@ function getSmtpConfig(): SmtpConfig {
       process.env.SMTP_USER && process.env.SMTP_PASS
         ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
         : undefined,
-    from: process.env.SMTP_FROM ?? "noreply@relate.dev",
+    from: process.env.SMTP_FROM ?? "noreply@konnekt.dev",
   };
 }
 

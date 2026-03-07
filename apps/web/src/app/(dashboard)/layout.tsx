@@ -44,7 +44,7 @@ export default function DashboardLayout({
               N
             </div>
             <span className="ml-1.5 truncate text-[12.5px] font-semibold text-text-primary">
-              Relate CRM
+              Konnekt
             </span>
           </div>
 

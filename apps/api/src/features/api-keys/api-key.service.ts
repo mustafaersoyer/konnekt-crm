@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { WorkspaceContext } from "@relate/types";
-import type { CreateApiKeyInput } from "@relate/validators";
-import { API_KEY_PREFIX } from "@relate/config";
+import type { WorkspaceContext } from "@konnekt/types";
+import type { CreateApiKeyInput } from "@konnekt/validators";
+import { API_KEY_PREFIX } from "@konnekt/config";
 import { NotFoundError } from "../../lib/errors";
 import type { ApiKeyRepository } from "./api-key.repository";
 

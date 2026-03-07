@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { createDb, auditLogs } from "@relate/db";
-import type { WorkspaceContext, EntityType } from "@relate/types";
+import { createDb, auditLogs } from "@konnekt/db";
+import type { WorkspaceContext, EntityType } from "@konnekt/types";
 import { logger } from "./logger";
 
 type AuditAction = "created" | "updated" | "deleted" | "batch_deleted" | "batch_updated";

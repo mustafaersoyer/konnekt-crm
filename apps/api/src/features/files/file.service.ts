@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { logger } from "../../lib/logger";
 import { ValidationError, NotFoundError } from "../../lib/errors";
-import { FILE_UPLOAD } from "@relate/config";
+import { FILE_UPLOAD } from "@konnekt/config";
 import type { FileRepository } from "./file.repository";
 
 const ALLOWED_MIME_TYPES: readonly string[] = [

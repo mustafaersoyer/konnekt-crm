@@ -1,14 +1,14 @@
 import type { MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import { ForbiddenError, UnauthorizedError } from "../lib/errors";
-import type { UserRole } from "@relate/types";
-import { API_KEY_PREFIX } from "@relate/config";
-import { createDb } from "@relate/db";
+import type { UserRole } from "@konnekt/types";
+import { API_KEY_PREFIX } from "@konnekt/config";
+import { createDb } from "@konnekt/db";
 import { createAuthRepository } from "../features/auth/auth.repository";
 import { createApiKeyRepository } from "../features/api-keys/api-key.repository";
 import { createApiKeyService } from "../features/api-keys/api-key.service";
 
-export const AUTH_COOKIE_NAME = "relate_session";
+export const AUTH_COOKIE_NAME = "konnekt_session";
 
 export interface AuthUser {
   id: string;
@@ -26,7 +26,7 @@ declare module "hono" {
 
 const DEV_USER: AuthUser = {
   id: "00000000-0000-0000-0000-000000000001",
-  email: "dev@relate.dev",
+  email: "dev@konnekt.dev",
   name: "Dev User",
 };
 
@@ -64,7 +64,7 @@ export const requireAuth: MiddlewareHandler = async (c, next) => {
     }
     c.set("user", {
       id: "api-key-user",
-      email: "api@relate.dev",
+      email: "api@konnekt.dev",
       name: "API Key",
     });
     if (!c.req.header("x-workspace-id")) {

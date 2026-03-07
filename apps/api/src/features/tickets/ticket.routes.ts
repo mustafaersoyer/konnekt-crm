@@ -4,12 +4,12 @@ import {
   updateTicketSchema,
   ticketListQuerySchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createTicketRepository } from "./ticket.repository";
 import { createTicketService } from "./ticket.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 import { writeAuditLog, extractRequestMeta } from "../../lib/audit";
 
 const ticketResponseSchema = z.object({

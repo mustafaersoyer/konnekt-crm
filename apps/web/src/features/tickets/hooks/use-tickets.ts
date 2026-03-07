@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PAGINATION } from "@relate/config";
+import { PAGINATION } from "@konnekt/config";
 import { API_URL, fetchWithAuth } from "@/lib/fetch-with-auth";
 
 interface TicketData {

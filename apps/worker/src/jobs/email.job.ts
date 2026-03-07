@@ -40,7 +40,7 @@ function getTransporter(): Transporter {
 export class EmailJobHandler implements JobHandler<EmailJobData> {
   async handle(data: EmailJobData, msg: ConsumeMessage): Promise<void> {
     const retryCount = getRetryCount(msg);
-    const from = process.env.SMTP_FROM ?? "noreply@relate.dev";
+    const from = process.env.SMTP_FROM ?? "noreply@konnekt.dev";
 
     logger.info(
       { to: data.to, subject: data.subject, workspaceId: data.workspaceId, retryCount },

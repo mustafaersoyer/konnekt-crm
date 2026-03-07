@@ -1,12 +1,12 @@
 import { and, eq, isNull, ilike, desc, asc, sql, inArray } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { deals, pipelines, pipelineStages } from "@relate/db";
+import type { Database } from "@konnekt/db";
+import { deals, pipelines, pipelineStages } from "@konnekt/db";
 import type {
   DealListQuery,
   CreateDealInput,
   UpdateDealInput,
   MoveDealInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 
 export interface DealRow {
   id: string;

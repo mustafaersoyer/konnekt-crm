@@ -1,4 +1,4 @@
-# Relate — System Architecture
+# Konnekt — System Architecture
 
 ## 1. High-Level Architecture
 
@@ -87,7 +87,7 @@
 Each app and package is organized by **feature/domain** rather than by technical layer. This means all code related to "contacts" (routes, service, repository, validators, components) lives together, making it easier to find, modify, and delete features.
 
 ```
-relate/
+konnekt/
 ├── apps/
 │   ├── web/                              # Next.js 15 (frontend only)
 │   │   ├── src/
@@ -389,7 +389,7 @@ features/<domain>/
 
 ## 4. Multi-Tenancy Architecture
 
-Relate uses a **shared database, shared schema** multi-tenancy model with workspace-based isolation.
+Konnekt uses a **shared database, shared schema** multi-tenancy model with workspace-based isolation.
 
 ```
 ┌───────────────────────────────────────┐

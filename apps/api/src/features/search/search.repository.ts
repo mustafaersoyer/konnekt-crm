@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { Database } from "@relate/db";
+import type { Database } from "@konnekt/db";
 
 export interface SearchResultRow {
   id: string;

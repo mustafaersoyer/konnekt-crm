@@ -1,10 +1,10 @@
-import type { WorkspaceContext } from "@relate/types";
+import type { WorkspaceContext } from "@konnekt/types";
 import type {
   CreateDealInput,
   UpdateDealInput,
   MoveDealInput,
   DealListQuery,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { NotFoundError } from "../../lib/errors";
 import type { DealRepository } from "./deal.repository";
 

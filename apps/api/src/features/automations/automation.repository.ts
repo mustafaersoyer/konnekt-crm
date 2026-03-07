@@ -1,7 +1,7 @@
 import { and, eq, desc, sql } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { automations, automationLogs } from "@relate/db";
-import type { CreateAutomationInput, UpdateAutomationInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { automations, automationLogs } from "@konnekt/db";
+import type { CreateAutomationInput, UpdateAutomationInput } from "@konnekt/validators";
 
 export interface AutomationRow {
   id: string;

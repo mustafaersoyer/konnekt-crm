@@ -1,5 +1,5 @@
 import { and, eq, isNull, sql, asc, desc } from "drizzle-orm";
-import type { Database } from "@relate/db";
+import type { Database } from "@konnekt/db";
 import {
   contacts,
   companies,
@@ -9,7 +9,7 @@ import {
   pipelines,
   pipelineStages,
   activities,
-} from "@relate/db";
+} from "@konnekt/db";
 
 export function createAnalyticsRepository(db: Database) {
   return {

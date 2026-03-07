@@ -1,6 +1,6 @@
 <div align="center">
 
-# Relate
+# Konnekt
 
 ### The Open-Source CRM Built for Modern Teams
 
@@ -19,9 +19,9 @@ Contacts, companies, deals, tasks, tickets, automations, and analytics — every
 
 ---
 
-## Why Relate?
+## Why Konnekt?
 
-Most CRMs are bloated, expensive, and lock your data behind proprietary walls. Relate is different:
+Most CRMs are bloated, expensive, and lock your data behind proprietary walls. Konnekt is different:
 
 - **Self-hosted & open-source** — Your data stays on your servers. No per-seat pricing, no vendor lock-in, no limits.
 - **Modern stack** — Built with Next.js 15, React 19, and Hono. Fast to use, fast to develop on.
@@ -76,7 +76,7 @@ A lightweight helpdesk built right into your CRM. No need for a separate support
 
 ### Automations
 
-Eliminate repetitive work with event-driven automations. Define triggers, set conditions, and let Relate handle the rest.
+Eliminate repetitive work with event-driven automations. Define triggers, set conditions, and let Konnekt handle the rest.
 
 - **Triggers**: Deal stage changed, Contact created, Ticket created, Task overdue
 - **Conditions**: equals, contains, greater than, is empty, and more
@@ -154,7 +154,7 @@ S3-compatible file storage powered by MinIO.
 
 ### Webhooks & API
 
-Integrate Relate with any tool in your stack. Built for developers who want full control.
+Integrate Konnekt with any tool in your stack. Built for developers who want full control.
 
 - REST API with OpenAPI/Swagger documentation
 - API key authentication
@@ -207,10 +207,10 @@ Multi-language support built in from day one.
 
 ## Architecture
 
-Relate uses a **feature-based monorepo** architecture. Each domain (contacts, deals, tasks, etc.) is a self-contained module with its own routes, service layer, and repository on the backend — and its own components, hooks, and stores on the frontend.
+Konnekt uses a **feature-based monorepo** architecture. Each domain (contacts, deals, tasks, etc.) is a self-contained module with its own routes, service layer, and repository on the backend — and its own components, hooks, and stores on the frontend.
 
 ```
-relate/
+konnekt/
 ├── apps/
 │   ├── web/            # Next.js frontend
 │   ├── api/            # Hono REST API
@@ -247,7 +247,7 @@ apps/api/src/features/<domain>/
 - **Feature modules** — Each domain has its own `components/`, `hooks/` directories
 - **Server state** — React Query with optimistic updates for mutations
 - **UI state** — Zustand stores
-- **Forms** — React Hook Form + Zod resolver (shared schemas from `@relate/validators`)
+- **Forms** — React Hook Form + Zod resolver (shared schemas from `@konnekt/validators`)
 - **Virtualized lists** — `@tanstack/react-virtual` for 1000+ row performance
 
 For detailed architecture documentation, see [`docs/04-architecture.md`](docs/04-architecture.md).
@@ -319,7 +319,7 @@ For detailed architecture documentation, see [`docs/04-architecture.md`](docs/04
 - **CD pipeline** — Docker image build + push to GitHub Container Registry (GHCR) with semver tagging
 - **Dependency management** — Dependabot with weekly scans and grouped minor/patch updates
 - **Code quality** — ESLint + Prettier config, Husky pre-commit hooks with lint-staged
-- **Database seeding** — `pnpm --filter @relate/db seed` for demo data (20 contacts, 10 companies, 15 deals, and more)
+- **Database seeding** — `pnpm --filter @konnekt/db seed` for demo data (20 contacts, 10 companies, 15 deals, and more)
 
 ---
 
@@ -335,8 +335,8 @@ For detailed architecture documentation, see [`docs/04-architecture.md`](docs/04
 
 ```bash
 # Clone the repository
-git clone https://github.com/mustafaersoy/relate-crm.git
-cd relate-crm
+git clone https://github.com/mustafaersoy/konnekt.git
+cd konnekt
 
 # Install dependencies
 pnpm install
@@ -351,7 +351,7 @@ cp .env.example .env
 pnpm db:push
 
 # Seed demo data (optional)
-pnpm --filter @relate/db seed
+pnpm --filter @konnekt/db seed
 
 # Start development servers
 pnpm dev
@@ -393,13 +393,13 @@ kubectl apply -k k8s/
 | `pnpm db:generate` | Generate Drizzle migrations |
 | `pnpm db:migrate` | Run database migrations |
 | `pnpm db:studio` | Open Drizzle Studio (database GUI) |
-| `pnpm --filter @relate/db seed` | Seed demo data |
+| `pnpm --filter @konnekt/db seed` | Seed demo data |
 
 ---
 
 ## API
 
-Relate exposes a fully documented REST API under `/api/v1`. Authentication is handled via API keys (`X-API-Key` header) or Bearer tokens.
+Konnekt exposes a fully documented REST API under `/api/v1`. Authentication is handled via API keys (`X-API-Key` header) or Bearer tokens.
 
 | Endpoint | Description |
 |:---------|:------------|
@@ -455,15 +455,15 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 ## License
 
-Relate is open-source software licensed under the [GNU Affero General Public License v3.0](LICENSE).
+Konnekt is open-source software licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-You are free to use, modify, and distribute Relate. If you run a modified version as a network service, you must make the source code available to users of that service.
+You are free to use, modify, and distribute Konnekt. If you run a modified version as a network service, you must make the source code available to users of that service.
 
 ---
 
 <div align="center">
 
-**If you find Relate useful, give it a star!**
+**If you find Konnekt useful, give it a star!**
 
 Built with care for teams who deserve better tools.
 

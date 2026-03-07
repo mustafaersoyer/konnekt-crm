@@ -1,7 +1,7 @@
 import { and, eq, desc, sql } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { activities } from "@relate/db";
-import type { ActivityListQuery, CreateActivityInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { activities } from "@konnekt/db";
+import type { ActivityListQuery, CreateActivityInput } from "@konnekt/validators";
 import { encodeCursor, decodeCursor, keysetCondition } from "../../lib/cursor";
 
 export function createActivityRepository(db: Database) {

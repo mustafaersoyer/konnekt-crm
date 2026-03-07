@@ -1,6 +1,6 @@
-# Contributing to Relate
+# Contributing to Konnekt
 
-Thank you for your interest in contributing to Relate! This guide will help you get started.
+Thank you for your interest in contributing to Konnekt! This guide will help you get started.
 
 ## Development Setup
 
@@ -14,8 +14,8 @@ Thank you for your interest in contributing to Relate! This guide will help you 
 
 ```bash
 # Clone your fork
-git clone https://github.com/<your-username>/relate-crm.git
-cd relate-crm
+git clone https://github.com/<your-username>/konnekt.git
+cd konnekt
 
 # Install dependencies
 pnpm install
@@ -39,7 +39,7 @@ pnpm dev
 ### Project Structure
 
 ```
-relate/
+konnekt/
 ├── apps/
 │   ├── web/            # Next.js frontend (port 3000)
 │   ├── api/            # Hono REST API (port 4000)
@@ -146,4 +146,4 @@ Open an issue with the `feature` label. Include:
 
 ## License
 
-By contributing to Relate, you agree that your contributions will be licensed under the [AGPL-3.0 License](LICENSE).
+By contributing to Konnekt, you agree that your contributions will be licensed under the [AGPL-3.0 License](LICENSE).

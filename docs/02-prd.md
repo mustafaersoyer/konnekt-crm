@@ -1,8 +1,8 @@
-# Relate — Product Requirements Document (PRD)
+# Konnekt — Product Requirements Document (PRD)
 
 ## 1. Overview
 
-This document defines the functional and non-functional requirements for Relate, organized by product module. Each feature is prioritized using MoSCoW method (Must, Should, Could, Won't for MVP).
+This document defines the functional and non-functional requirements for Konnekt, organized by product module. Each feature is prioritized using MoSCoW method (Must, Should, Could, Won't for MVP).
 
 ---
 

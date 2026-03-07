@@ -109,7 +109,7 @@ export function Sidebar() {
           N
         </div>
         <span className="flex-1 truncate text-[12.5px] font-semibold text-sidebar-text-active">
-          Relate CRM
+          Konnekt
         </span>
         <ChevronDown size={12} className="text-sidebar-text" />
       </div>

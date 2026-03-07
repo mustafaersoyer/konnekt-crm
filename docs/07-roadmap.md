@@ -1,4 +1,4 @@
-# Relate — Development Roadmap
+# Konnekt — Development Roadmap
 
 ## 1. Overview
 
@@ -197,7 +197,7 @@ These features are added incrementally after the initial release.
 | Medium | GitHub integration (PRs ↔ tickets) | 3 days |
 | Medium | i18n (English, German, Turkish, French) | 3 days |
 | Low | Custom dashboard builder (drag & drop widgets) | 1 week |
-| Low | CLI tool (`relate contacts list`) | 3 days |
+| Low | CLI tool (`konnekt contacts list`) | 3 days |
 | Low | Jira import | 3 days |
 | Low | Mobile-responsive design overhaul | 3 days |
 | Low | SLA tracking for tickets | 2 days |

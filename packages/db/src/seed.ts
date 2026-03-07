@@ -38,7 +38,7 @@ async function seed() {
   const [user] = await db
     .insert(schema.users)
     .values({
-      email: "demo@relate.dev",
+      email: "demo@konnekt.dev",
       name: "Demo User",
       passwordHash: hashPassword("demo1234"),
       isActive: true,
@@ -361,7 +361,7 @@ async function seed() {
 
   console.log("Seed complete!");
   console.log("  - 1 workspace (Demo Workspace)");
-  console.log("  - 1 user (demo@relate.dev / demo1234)");
+  console.log("  - 1 user (demo@konnekt.dev / demo1234)");
   console.log("  - 1 pipeline with 5 stages");
   console.log("  - 20 contacts");
   console.log("  - 10 companies");

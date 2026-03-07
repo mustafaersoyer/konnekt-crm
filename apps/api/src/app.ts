@@ -79,9 +79,9 @@ app.route("/api/v1/files", createFileRouter(databaseUrl));
 app.doc("/api/openapi.json", {
   openapi: "3.0.0",
   info: {
-    title: "Relate CRM API",
+    title: "Konnekt API",
     version: "1.0.0",
-    description: "RESTful API for Relate CRM",
+    description: "RESTful API for Konnekt",
   },
 });
 
@@ -90,7 +90,7 @@ app.get("/api/docs", (c) =>
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Relate API Docs</title>
+  <title>Konnekt API Docs</title>
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
 </head>
 <body>

@@ -1,7 +1,7 @@
 import { and, eq, isNull, ilike, desc, asc, lt, sql, ne } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { tasks } from "@relate/db";
-import type { TaskListQuery, CreateTaskInput, UpdateTaskInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { tasks } from "@konnekt/db";
+import type { TaskListQuery, CreateTaskInput, UpdateTaskInput } from "@konnekt/validators";
 
 export function createTaskRepository(db: Database) {
   return {

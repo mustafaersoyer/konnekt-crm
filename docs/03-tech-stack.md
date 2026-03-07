@@ -1,8 +1,8 @@
-# Relate — Tech Stack & Decision Records
+# Konnekt — Tech Stack & Decision Records
 
 ## 1. Overview
 
-This document details every technology choice in Relate and the reasoning behind each decision. Each choice is documented as an Architectural Decision Record (ADR) to demonstrate intentional, informed engineering decisions.
+This document details every technology choice in Konnekt and the reasoning behind each decision. Each choice is documented as an Architectural Decision Record (ADR) to demonstrate intentional, informed engineering decisions.
 
 ---
 
@@ -33,7 +33,7 @@ This document details every technology choice in Relate and the reasoning behind
 ### Monorepo Structure
 
 ```
-relate/
+konnekt/
 ├── apps/
 │   ├── web/          # Next.js 15 (frontend only — SSR + client)
 │   ├── api/          # Hono (REST API + business logic)

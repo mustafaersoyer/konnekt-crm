@@ -1,7 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { Database } from "@relate/db";
-import { customFieldDefinitions } from "@relate/db";
-import type { CreateCustomFieldInput, UpdateCustomFieldInput } from "@relate/validators";
+import type { Database } from "@konnekt/db";
+import { customFieldDefinitions } from "@konnekt/db";
+import type { CreateCustomFieldInput, UpdateCustomFieldInput } from "@konnekt/validators";
 
 function slugify(name: string): string {
   return name

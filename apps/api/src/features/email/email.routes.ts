@@ -4,12 +4,12 @@ import {
   updateEmailTemplateSchema,
   sendEmailSchema,
   idParamSchema,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createEmailRepository } from "./email.repository";
 import { createEmailService } from "./email.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 
 const templateResponseSchema = z.object({
   id: z.string().uuid(),

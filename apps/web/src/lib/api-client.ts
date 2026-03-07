@@ -1,5 +1,5 @@
 import { hc } from "hono/client";
-import type { AppType } from "@relate/api/app-type";
+import type { AppType } from "@konnekt/api/app-type";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 

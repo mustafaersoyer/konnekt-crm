@@ -56,13 +56,13 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: relate
-          POSTGRES_PASSWORD: relate
-          POSTGRES_DB: relate
+          POSTGRES_USER: konnekt
+          POSTGRES_PASSWORD: konnekt
+          POSTGRES_DB: konnekt
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U relate"
+          --health-cmd "pg_isready -U konnekt"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 5
@@ -98,7 +98,7 @@ jobs:
       - name: Run E2E tests
         run: pnpm test:e2e
         env:
-          DATABASE_URL: postgresql://relate:relate@localhost:5432/relate
+          DATABASE_URL: postgresql://konnekt:konnekt@localhost:5432/konnekt
           REDIS_URL: redis://localhost:6379
 
       - name: Upload E2E test results

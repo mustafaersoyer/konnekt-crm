@@ -71,7 +71,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               N
             </div>
             <span className="truncate text-[12.5px] font-semibold text-sidebar-text-active">
-              Relate CRM
+              Konnekt
             </span>
           </div>
           <button

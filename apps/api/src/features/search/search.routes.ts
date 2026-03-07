@@ -3,7 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { workspaceContext, getWorkspaceContext } from "../../middleware/workspace-context";
 import { createSearchRepository } from "./search.repository";
 import { createSearchService } from "./search.service";
-import { createDb } from "@relate/db";
+import { createDb } from "@konnekt/db";
 import { ValidationError } from "../../lib/errors";
 
 const searchResultSchema = z.object({

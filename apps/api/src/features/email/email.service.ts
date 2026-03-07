@@ -1,9 +1,9 @@
-import type { WorkspaceContext } from "@relate/types";
+import type { WorkspaceContext } from "@konnekt/types";
 import type {
   CreateEmailTemplateInput,
   UpdateEmailTemplateInput,
   SendEmailInput,
-} from "@relate/validators";
+} from "@konnekt/validators";
 import { NotFoundError, ValidationError } from "../../lib/errors";
 import type { EmailRepository } from "./email.repository";
 

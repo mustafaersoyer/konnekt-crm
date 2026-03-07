@@ -4,13 +4,13 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: relate
-      POSTGRES_PASSWORD: relate
-      POSTGRES_DB: relate
+      POSTGRES_USER: konnekt
+      POSTGRES_PASSWORD: konnekt
+      POSTGRES_DB: konnekt
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U relate"]
+      test: ["CMD-SHELL", "pg_isready -U konnekt"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -33,8 +33,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: relate
-      RABBITMQ_DEFAULT_PASS: relate
+      RABBITMQ_DEFAULT_USER: konnekt
+      RABBITMQ_DEFAULT_PASS: konnekt
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:

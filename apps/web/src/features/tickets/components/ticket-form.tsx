@@ -3,7 +3,7 @@
 import { useForm, type FieldValues } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createTicketSchema } from "@relate/validators";
+import { createTicketSchema } from "@konnekt/validators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
