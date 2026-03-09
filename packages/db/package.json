@@ -23,7 +23,7 @@
     "clean": "rm -rf dist node_modules .turbo"
   },
   "dependencies": {
-    "drizzle-orm": "^0.41.0",
+    "drizzle-orm": "^0.45.1",
     "pg": "^8.13.0",
     "@konnekt/config": "workspace:*"
   },
