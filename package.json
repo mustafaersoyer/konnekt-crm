@@ -18,7 +18,7 @@
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
-    "turbo": "^2.5.0",
+    "turbo": "^2.9.0",
     "typescript": "^5.8.2",
     "@playwright/test": "^1.51.0"
   },
