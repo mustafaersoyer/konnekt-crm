@@ -23,14 +23,14 @@
     "clean": "rm -rf dist node_modules .turbo"
   },
   "dependencies": {
-    "drizzle-orm": "^0.41.0",
-    "pg": "^8.13.0",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.21.0",
     "@konnekt/config": "workspace:*"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.31.0",
-    "@types/pg": "^8.11.0",
-    "tsx": "^4.19.0",
+    "drizzle-kit": "^0.31.10",
+    "@types/pg": "^8.20.0",
+    "tsx": "^4.22.3",
     "typescript": "^5.8.2"
   }
 }
